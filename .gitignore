@@ -1,0 +1,20 @@
+# Настройки с паролем от базы — создаёт install.php, в репозиторий не кладём
+includes/config.php
+install.lock
+
+# Служебные файлы сервера: сессии, ключи, резервные копии, временные загрузки
+storage/*
+!storage/.htaccess
+
+# Файлы, загруженные через админку
+uploads/**/*
+!uploads/.htaccess
+!uploads/*/
+!uploads/*/.keep
+
+# Сканы аттестатов и PDF областей аккредитации (документы компании)
+includes/seed/*.jpg
+includes/seed/*.pdf
+
+.DS_Store
+Thumbs.db

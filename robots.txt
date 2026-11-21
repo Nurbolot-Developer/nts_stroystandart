@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+Disallow: /install.php
+
+Sitemap: https://nts-stroystandart.kg/sitemap.php
