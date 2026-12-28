@@ -193,6 +193,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     if ($stage === 2) $what .= ': № ' . implode(', ', array_column(work_dirs($id), 'rec_no'));
                     if ($stage === 4) $what .= ': № ' . implode(', ', array_column(work_prots($id), 'prot_no'));
                     if ($stage === 5) $what .= ', № ' . $w['cert_no'];
+                    if ($stage === 6) { q('UPDATE works SET printed_at = ?, printed_by = ? WHERE id = ?', [now(), $me, $id]); $what .= ', № ' . $w['cert_no']; }
+                    if ($stage === 7) { q('UPDATE works SET issued_by = ? WHERE id = ?', [$me, $id]); $what .= ', № ' . $w['cert_no'] . ($w['issued_to'] ? ' — ' . $w['issued_to'] : ''); }
                     work_log($id, $me, $what);
                     client_notify($w, $next);
                     if ($next < 8) notify_stage($next, $id, work_title($w) . ': ' . mb_strtolower(WORK_STAGES[$stage]['log']) . ' — ваш этап «' . WORK_STAGES[$next]['name'] . '»', (int)$user['id']);
@@ -207,6 +209,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
             if (!$errors) {
                 flash($advance ? WORK_STAGES[$stage]['log'] . '. Заявка передана на этап «' . WORK_STAGES[$stage + 1]['name'] . '»' : 'Сохранено');
+                $ret = (string)($_POST['return'] ?? '');
+                if (str_starts_with($ret, '/admin/certs.php')) redirect($ret);   // действие из журнала сертификатов
                 redirect($advance && $stage + 1 < 8 && !can_act($user, $stage + 1) ? $base : "$base?id=$id");
             }
         }

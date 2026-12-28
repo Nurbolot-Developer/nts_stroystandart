@@ -54,7 +54,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 
 $users = q('SELECT id, login, name, role, stages, created_at FROM users ORDER BY id')->fetchAll();
-$stageNames = [1 => 'Регистрация', 2 => 'Направление и образцы', 3 => 'Испытания', 4 => 'Протокол', 5 => 'Сертификат', 6 => 'Печать', 7 => 'Выдача'];
+$stageNames = [1 => 'Регистрация', 2 => 'Направление и образцы', 3 => 'Испытания', 4 => 'Протокол', 5 => 'Сертификат', 6 => 'Печать'];   // 7 «Выдача» — только администратор
 admin_header('Пользователи', 'users', $user);
 ?>
 <div class="ph"><div><h1>Пользователи</h1><div class="sub">Администраторы видят всю админ-панель. Сотрудники — только свой кабинет: ход работ, журнал образцов и уведомления.</div></div></div>
@@ -62,7 +62,7 @@ admin_header('Пользователи', 'users', $user);
 
 <div class="card pad" style="margin-bottom:22px">
   <h3 style="margin:0 0 4px">Кто какие этапы ведёт</h3>
-  <div class="sub" style="color:var(--muted);font-size:14px;margin-bottom:14px">Когда заявка переходит на этап, уведомление приходит тем, у кого он отмечен. Сотрудник может нажимать кнопки только на своих этапах. Если этап не отмечен никому, уведомление получат администраторы.</div>
+  <div class="sub" style="color:var(--muted);font-size:14px;margin-bottom:14px">Когда заявка переходит на этап, уведомление приходит тем, у кого он отмечен. Сотрудник может нажимать кнопки только на своих этапах. Если этап не отмечен никому, уведомление получат администраторы. Выдачу сертификата клиенту делает только администратор.</div>
   <div class="tbl"><table class="stg"><thead><tr><th>Сотрудник</th><?php foreach ($stageNames as $n => $l): ?><th><?= $n ?>. <?= e($l) ?></th><?php endforeach; ?><th></th></tr></thead><tbody>
   <?php foreach ($users as $u): $mine = array_map('intval', explode(',', (string)$u['stages'])); ?>
     <tr><td><b><?= e($u['name'] ?: $u['login']) ?></b></td>

@@ -13,6 +13,9 @@ function admin_header(string $title, string $active, array $user): void
     ];
     $myStages = array_filter(array_map('intval', explode(',', (string)($user['stages'] ?? ''))));
     $badges['works'] = (int)q('SELECT COUNT(*) FROM works WHERE stage IN (' . ($myStages ? implode(',', $myStages) : (is_staff($user) ? '0' : '1')) . ')')->fetchColumn();
+    $mineCert = array_values(array_intersect($myStages, [5, 6]));
+    if (!is_staff($user)) $mineCert[] = 7;   // выдача — администратор
+    $badges['certs'] = $mineCert ? (int)q('SELECT COUNT(*) FROM works WHERE stage IN (' . implode(',', $mineCert) . ')')->fetchColumn() : 0;
     $nav = [
         'dash'      => ['/admin/', 'Обзор', '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>'],
         'requests'  => ['/admin/requests.php', 'Онлайн-заявки', '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 14h6"/>'],
@@ -20,6 +23,7 @@ function admin_header(string $title, string $active, array $user): void
         'works'     => ['/admin/works.php', 'Журнал заявок', '<path d="M3 5h4v14H3zM10 5h4v9h-4zM17 5h4v5h-4z"/>'],
         'samples'   => ['/admin/samples.php', 'Журнал направлений', '<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/>'],
         'protocols' => ['/admin/protocols.php', 'Журнал протоколов', '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'],
+        'certs'     => ['/admin/certs.php', 'Сертификаты', '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 9h10M7 13h6"/><path d="m14 17 1 4 2-1.5 2 1.5 1-4"/>'],
         'eo'        => ['/admin/eo.php', 'Единое окно', '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'],
         'notices'   => ['/admin/notices.php', 'Уведомления', '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'],
         'cert'      => ['/admin/certification.php', 'Сертификация', '<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="m9 14 2 2 4-4"/>'],
@@ -34,7 +38,7 @@ function admin_header(string $title, string $active, array $user): void
         'users'     => ['/admin/users.php', 'Пользователи', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'],
     ];
     $staff = is_staff($user);
-    if ($staff) $nav = array_intersect_key($nav, ['control' => 1, 'works' => 1, 'samples' => 1, 'protocols' => 1, 'eo' => 1, 'notices' => 1]);
+    if ($staff) $nav = array_intersect_key($nav, ['control' => 1, 'works' => 1, 'samples' => 1, 'protocols' => 1, 'certs' => 1, 'eo' => 1, 'notices' => 1]);
     $v = @filemtime(__DIR__ . '/assets/admin.css') ?: 1;
     ?><!DOCTYPE html>
 <html lang="ru">

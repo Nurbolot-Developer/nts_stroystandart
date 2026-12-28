@@ -4,7 +4,7 @@
  */
 declare(strict_types=1);
 
-const SCHEMA_VERSION = 10;
+const SCHEMA_VERSION = 11;
 
 const SETTINGS_DEFAULTS = [
     'phone'          => '+996 556 606 072',
@@ -85,7 +85,7 @@ function table_defs(): array
             'created_by' => 'str?:120', 'created_at' => 'dt', 'updated_by' => 'str?:120', 'updated_at' => 'dt',
         ],
         'works' => [
-            'id' => 'pk', 'year' => 'int', 'stage' => 'int', 'stage_since' => 'dt', 'source' => 'str?:10', 'cert_request_id' => 'int', 'email' => 'str?:160', 'track_token' => 'str?:40', 'orig_at' => 'dt', 'orig_by' => 'str?:120',
+            'id' => 'pk', 'year' => 'int', 'stage' => 'int', 'stage_since' => 'dt', 'source' => 'str?:10', 'cert_request_id' => 'int', 'email' => 'str?:160', 'track_token' => 'str?:40', 'orig_at' => 'dt', 'orig_by' => 'str?:120', 'printed_at' => 'dt', 'printed_by' => 'str?:120', 'issued_by' => 'str?:120',
             'app_no' => 'str?:40', 'app_key' => 'str?:60', 'app_date' => 'date', 'due_date' => 'date',
             'company' => 'str?:250', 'company_inn' => 'str?:20', 'phone' => 'str?:40', 'product' => 'text?', 'kind' => 'str?:40', 'scheme' => 'str?:60',
             'dir_no' => 'str?:40', 'dir_key' => 'str?:60', 'dir_date' => 'date', 'qty' => 'str?:160', 'delivered_by' => 'str?:160', 'sample_id' => 'int',
@@ -176,6 +176,9 @@ function create_tables(PDO $pdo): void
         ['works', 'track_token', 'VARCHAR(40) NULL', 'TEXT NULL'],
         ['works', 'orig_at', 'DATETIME NULL', 'TEXT NULL'],
         ['works', 'orig_by', 'VARCHAR(120) NULL', 'TEXT NULL'],
+        ['works', 'printed_at', 'DATETIME NULL', 'TEXT NULL'],
+        ['works', 'printed_by', 'VARCHAR(120) NULL', 'TEXT NULL'],
+        ['works', 'issued_by', 'VARCHAR(120) NULL', 'TEXT NULL'],
         ['samples', 'due_date', 'DATE NULL', 'TEXT NULL'],
         ['works', 'executor', 'VARCHAR(160) NULL', 'TEXT NULL'],
         ['certificates', 'body', "VARCHAR(4) NOT NULL DEFAULT 'il'", "TEXT NOT NULL DEFAULT 'il'"],

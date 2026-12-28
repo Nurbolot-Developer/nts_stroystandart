@@ -18,11 +18,11 @@ const WORK_STAGES = [
           'fields' => ['test_from', 'test_to'], 'need' => ['test_to'], 'log' => 'Испытания завершены'],
     4 => ['name' => 'Протокол', 'color' => '#F2994A', 'done' => 'Протоколы готовы',
           'fields' => [], 'need' => ['@prots'], 'log' => 'Протокол готов'],
-    5 => ['name' => 'Сертификат', 'color' => '#F47B20', 'done' => 'Сертификат оформлен',
+    5 => ['name' => 'Сертификат', 'color' => '#F47B20', 'done' => 'Передать на печать',
           'fields' => ['cert_no', 'cert_date', 'cert_valid'], 'need' => ['cert_no', 'cert_date'], 'log' => 'Сертификат оформлен'],
-    6 => ['name' => 'Печать', 'color' => '#9B51E0', 'done' => 'Распечатан',
-          'fields' => [], 'need' => [], 'log' => 'Сертификат распечатан'],
-    7 => ['name' => 'Выдача', 'color' => '#27AE60', 'done' => 'Выдан клиенту',
+    6 => ['name' => 'Печать', 'color' => '#9B51E0', 'done' => 'Распечатан — готов к выдаче',
+          'fields' => [], 'need' => [], 'log' => 'Сертификат распечатан, готов к выдаче'],
+    7 => ['name' => 'Готов к выдаче', 'color' => '#27AE60', 'done' => 'Выдан клиенту',
           'fields' => ['issued_to', 'issued_date'], 'need' => ['issued_date'], 'log' => 'Сертификат выдан'],
     8 => ['name' => 'Завершено', 'color' => '#8A96A3', 'done' => '', 'fields' => [], 'need' => [], 'log' => ''],
 ];
@@ -88,6 +88,7 @@ function user_stages(array $u): array
 
 function can_act(array $u, int $stage): bool
 {
+    if ($stage === 7) return !is_staff($u);   // выдаёт сертификат только администратор
     return $stage < 8 && (!is_staff($u) || in_array($stage, user_stages($u), true));
 }
 
@@ -97,7 +98,7 @@ function notify_stage(int $stage, int $workId, string $text, int $exceptUser = 0
     $ids = [];
     foreach (q('SELECT id, role, stages FROM users')->fetchAll() as $u) {
         if ((int)$u['id'] === $exceptUser) continue;
-        if (in_array($stage, user_stages($u), true)) $ids[] = (int)$u['id'];
+        if ($stage !== 7 && in_array($stage, user_stages($u), true)) $ids[] = (int)$u['id'];
     }
     if (!$ids) foreach (q("SELECT id FROM users WHERE role <> 'staff' OR role IS NULL")->fetchAll(PDO::FETCH_COLUMN) as $id) if ((int)$id !== $exceptUser) $ids[] = (int)$id;
     foreach (array_unique($ids) as $id) q('INSERT INTO notices (user_id, work_id, text, created_at) VALUES (?,?,?,?)', [$id, $workId, $text, now()]);
@@ -267,6 +268,7 @@ function journal_tabs(string $active, int $year): string
         'works'     => ['/admin/works.php', 'Заявки', (int)q('SELECT COUNT(*) FROM works WHERE year = ?', [$year])->fetchColumn()],
         'samples'   => ['/admin/samples.php', 'Направления', (int)q('SELECT COUNT(*) FROM samples WHERE year = ?', [$year])->fetchColumn()],
         'protocols' => ['/admin/protocols.php', 'Протоколы', (int)q('SELECT COUNT(*) FROM protocols WHERE year = ?', [$year])->fetchColumn()],
+        'certs'     => ['/admin/certs.php', 'Сертификаты', (int)q('SELECT COUNT(*) FROM works WHERE stage BETWEEN 5 AND 7')->fetchColumn()],
         'eo'        => ['/admin/eo.php', 'Единое окно', (int)q('SELECT COUNT(*) FROM eo WHERE year = ?', [$year])->fetchColumn()],
     ];
     $h = '<nav class="jtabs" aria-label="Журналы">';
