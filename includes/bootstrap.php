@@ -221,7 +221,7 @@ function current_user(): ?array
     $parts = explode('.', (string)($_COOKIE[AUTH_COOKIE] ?? ''));
     if (count($parts) !== 3 || (int)$parts[1] < time()) return null;
     [$id, $exp, $sig] = $parts;
-    $row = q('SELECT id, login, name, pass_hash FROM users WHERE id = ?', [(int)$id])->fetch();
+    $row = q('SELECT id, login, name, pass_hash, role, stages FROM users WHERE id = ?', [(int)$id])->fetch();
     if ($row && hash_equals(sign($row['id'] . '|' . $exp . '|' . $row['pass_hash']), $sig)) {
         unset($row['pass_hash']);
         $u = $row;
@@ -229,11 +229,22 @@ function current_user(): ?array
     return $u;
 }
 
-function require_admin(): array
+/** Сотрудник видит только свой кабинет (ход работ, журнал образцов, уведомления), администратор — всё. */
+function is_staff(?array $u = null): bool
+{
+    $u = $u ?? current_user();
+    return ($u['role'] ?? '') === 'staff';
+}
+
+function require_admin(bool $staffOk = false): array
 {
     $u = current_user();
     if (!$u) {
         header('Location: /admin/login.php?next=' . urlencode($_SERVER['REQUEST_URI'] ?? '/admin/'));
+        exit;
+    }
+    if (!$staffOk && is_staff($u)) {
+        header('Location: /admin/works.php');
         exit;
     }
     header('Cache-Control: no-store');

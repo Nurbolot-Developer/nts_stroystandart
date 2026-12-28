@@ -114,3 +114,47 @@ function accreditation_badge(): string
         . '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/><path d="m9.5 9 1.8 1.8 3.2-3.3"/></svg></span>'
         . '<span class="t"><b>' . e($title) . '</b><small>' . e(implode(' · ', $meta)) . '</small></span><span class="go">→</span></a>';
 }
+
+/** Точка на карте из настройки «Место на карте»: ссылка 2GIS / Google / Яндекс или «широта, долгота». */
+function map_point(): ?array
+{
+    $v = urldecode(trim(setting('map', SETTINGS_DEFAULTS['map'])));
+    if ($v === '') return null;
+    $num = '(-?\d{1,3}\.\d+)';
+    $pairs = [];
+    if (preg_match("~!3d$num!4d$num~", $v, $m)) $pairs[] = [$m[1], $m[2], 'latlon'];
+    if (preg_match("~@$num,$num~", $v, $m)) $pairs[] = [$m[1], $m[2], 'latlon'];
+    if (preg_match("~(?:geo/|m=|pt=|ll=|/)$num\s*,\s*$num~", $v, $m)) $pairs[] = [$m[1], $m[2], 'auto'];
+    if (preg_match("~^$num\s*[,; ]\s*$num$~", $v, $m)) $pairs[] = [$m[1], $m[2], 'auto'];
+    foreach ($pairs as [$a, $b, $kind]) {
+        $a = (float)$a; $b = (float)$b;
+        // Кыргызстан: широта 39–44, долгота 69–81. 2GIS и Яндекс пишут долготу первой.
+        if ($kind === 'auto' && $a > 60 && $b < 60) [$a, $b] = [$b, $a];
+        if (abs($a) <= 90 && abs($b) <= 180) return [round($a, 6), round($b, 6)];
+    }
+    return null;
+}
+
+/** Карта с меткой и кнопки «Маршрут» для 2GIS, Google и Яндекса. */
+function map_block(): string
+{
+    $addr = (string)setting('address');
+    $pt = map_point();
+    if (!$pt && $addr === '') return '';
+    $q = $pt ? $pt[0] . ',' . $pt[1] : 'Кыргызстан, ' . $addr;
+    $embed = 'https://maps.google.com/maps?q=' . rawurlencode($q) . '&z=17&hl=ru&output=embed';
+    $links = $pt ? [
+        '2GIS'    => 'https://2gis.kg/osh/geo/' . $pt[1] . ',' . $pt[0],
+        'Google'  => 'https://www.google.com/maps/dir/?api=1&destination=' . $pt[0] . ',' . $pt[1],
+        'Яндекс'  => 'https://yandex.ru/maps/?rtext=~' . $pt[0] . ',' . $pt[1] . '&rtt=auto',
+    ] : [
+        '2GIS'    => 'https://2gis.kg/osh/search/' . rawurlencode($addr),
+        'Google'  => 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($q),
+        'Яндекс'  => 'https://yandex.ru/maps/?text=' . rawurlencode($q),
+    ];
+    $btn = '';
+    foreach ($links as $name => $url) $btn .= '<a class="btn btn-l" href="' . e($url) . '" target="_blank" rel="noopener">' . e($name) . '</a>';
+    return '<div class="map-card"><div class="map-frame"><iframe src="' . e($embed) . '" title="Карта: ' . e($addr) . '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>'
+        . '<div class="map-info"><div><small>Как нас найти</small><b>' . e($addr) . '</b>' . (setting('hours') ? '<span>' . e(setting('hours')) . '</span>' : '') . '</div>'
+        . '<div class="map-go"><span>Построить маршрут:</span>' . $btn . '</div></div></div>';
+}

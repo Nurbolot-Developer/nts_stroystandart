@@ -172,8 +172,8 @@ function cfield(string $k, array $f, array $val, array $errors): void
         <div class="cdone-no">Заявка № <?= (int)$done['id'] ?> · <?= e(date('d.m.Y', strtotime($done['created_at']))) ?></div>
         <h2>Заявка отправлена</h2>
         <p class="cnote" style="margin-top:0">Приложено файлов: <?= count(json_decode((string)$done['files'], true) ?: []) ?>. Мы проверим заявку и свяжемся с вами по телефону или почте, которые вы указали.</p>
-        <p class="cnote">Если вы загрузили файл Word без подписи, подписанный оригинал с печатью нужно будет передать нам: привезти по адресу <?= e(setting('address')) ?> или прислать скан на <?= e(setting('email')) ?>.</p>
-        <a class="btn btn-l" href="/" style="margin-top:12px">На главную</a>
+        <p class="cnote">Если вы загрузили файл Word без подписи, подписанный оригинал с печатью нужно будет передать нам: привезти по адресу <?= e(setting('address')) ?> вместе с образцами.</p>
+        <div class="cbtns"><a class="btn btn-o" href="/status.php?t=<?= e($done['token']) ?>">Следить за заявкой →</a><a class="btn btn-l" href="/instrukciya.php#docs">Какие документы нужны</a></div>
       </div>
       <aside class="csteps">
         <h3>Что дальше</h3>
@@ -201,12 +201,13 @@ function cfield(string $k, array $f, array $val, array $errors): void
           </a>
         </div>
         <p class="cnote">Сохраните эту страницу в закладках: документы можно скачать снова в течение 90 дней. Если заметите ошибку, исправьте её прямо в Word перед печатью.</p>
+        <div class="cbtns"><a class="btn btn-o" href="/status.php?t=<?= e($done['token']) ?>">Следить за заявкой →</a><a class="btn btn-l" href="/instrukciya.php">Как заполнить и что принести</a></div>
       </div>
       <aside class="csteps">
         <h3>Что дальше</h3>
         <ol>
           <li><b>Распечатайте и подпишите</b> заявку и договор, поставьте печать организации.</li>
-          <li><b>Передайте нам</b> подписанные документы: привезите по адресу <?= e(setting('address')) ?> или отправьте скан на <?= e(setting('email')) ?>.</li>
+          <li><b>Привезите</b> подписанные документы с печатью, <a href="/instrukciya.php#docs">документы на продукцию</a> и образцы по адресу <?= e(setting('address')) ?>.</li>
           <li><b>Специалист свяжется с вами</b>, уточнит схему сертификации, перечень документов и выставит счёт.</li>
           <li><b>После оплаты</b> проводим отбор образцов, испытания и оформляем сертификат соответствия.</li>
         </ol>

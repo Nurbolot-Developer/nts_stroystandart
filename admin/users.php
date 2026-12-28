@@ -18,7 +18,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         elseif (q('SELECT COUNT(*) FROM users WHERE login = ?', [$login])->fetchColumn()) $errors[] = 'Такой логин уже есть.';
         if (mb_strlen($pass) < 8) $errors[] = 'Пароль должен быть не короче 8 символов.';
         if (!$errors) {
-            q('INSERT INTO users (login, name, pass_hash, created_at) VALUES (?,?,?,?)', [$login, $name, password_hash($pass, PASSWORD_DEFAULT), now()]);
+            $role = ($_POST['role'] ?? '') === 'admin' ? 'admin' : 'staff';
+            q('INSERT INTO users (login, name, pass_hash, role, created_at) VALUES (?,?,?,?,?)', [$login, $name, password_hash($pass, PASSWORD_DEFAULT), $role, now()]);
             flash("Пользователь $login добавлен");
             redirect('/admin/users.php');
         }
@@ -29,6 +30,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             flash('Пароль изменён');
             redirect('/admin/users.php');
         }
+    } elseif ($action === 'role' && $id) {
+        if ($id === (int)$user['id']) $errors[] = 'Нельзя менять роль самому себе.';
+        else {
+            $role = ($_POST['role'] ?? '') === 'admin' ? 'admin' : 'staff';
+            q('UPDATE users SET role = ? WHERE id = ?', [$role, $id]);
+            flash('Роль изменена');
+            redirect('/admin/users.php');
+        }
+    } elseif ($action === 'stages' && $id) {
+        $st = array_values(array_intersect(array_map('intval', (array)($_POST['st'] ?? [])), [1, 2, 3, 4, 5, 6, 7]));
+        q('UPDATE users SET stages = ? WHERE id = ?', [$st ? implode(',', $st) : null, $id]);
+        flash('Этапы сохранены');
+        redirect('/admin/users.php');
     } elseif ($action === 'delete' && $id) {
         if ($id === (int)$user['id']) $errors[] = 'Нельзя удалить самого себя.';
         else {
@@ -39,20 +53,37 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-$users = q('SELECT id, login, name, created_at FROM users ORDER BY id')->fetchAll();
+$users = q('SELECT id, login, name, role, stages, created_at FROM users ORDER BY id')->fetchAll();
+$stageNames = [1 => 'Регистрация', 2 => 'Направление и образцы', 3 => 'Испытания', 4 => 'Протокол', 5 => 'Сертификат', 6 => 'Печать', 7 => 'Выдача'];
 admin_header('Пользователи', 'users', $user);
 ?>
-<div class="ph"><div><h1>Пользователи</h1><div class="sub">Кто может входить в админ-панель.</div></div></div>
+<div class="ph"><div><h1>Пользователи</h1><div class="sub">Администраторы видят всю админ-панель. Сотрудники — только свой кабинет: ход работ, журнал образцов и уведомления.</div></div></div>
 <?php if ($errors): ?><div class="err"><?= implode('<br>', array_map('e', $errors)) ?></div><?php endif; ?>
+
+<div class="card pad" style="margin-bottom:22px">
+  <h3 style="margin:0 0 4px">Кто какие этапы ведёт</h3>
+  <div class="sub" style="color:var(--muted);font-size:14px;margin-bottom:14px">Когда заявка переходит на этап, уведомление приходит тем, у кого он отмечен. Сотрудник может нажимать кнопки только на своих этапах. Если этап не отмечен никому, уведомление получат администраторы.</div>
+  <div class="tbl"><table class="stg"><thead><tr><th>Сотрудник</th><?php foreach ($stageNames as $n => $l): ?><th><?= $n ?>. <?= e($l) ?></th><?php endforeach; ?><th></th></tr></thead><tbody>
+  <?php foreach ($users as $u): $mine = array_map('intval', explode(',', (string)$u['stages'])); ?>
+    <tr><td><b><?= e($u['name'] ?: $u['login']) ?></b></td>
+    <?php foreach ($stageNames as $n => $l): ?><td><input type="checkbox" form="st<?= (int)$u['id'] ?>" name="st[]" value="<?= $n ?>" <?= in_array($n, $mine, true) ? 'checked' : '' ?> style="width:18px;height:18px;accent-color:var(--orange)"></td><?php endforeach; ?>
+    <td><form id="st<?= (int)$u['id'] ?>" method="post" style="margin:0"><?= csrf_field() ?><input type="hidden" name="action" value="stages"><input type="hidden" name="id" value="<?= (int)$u['id'] ?>"><button class="btn sm" type="submit">Сохранить</button></form></td></tr>
+  <?php endforeach; ?>
+  </tbody></table></div>
+</div>
 
 <div class="tbl" style="margin-bottom:22px">
   <table>
-    <thead><tr><th>Логин</th><th>Имя</th><th>Добавлен</th><th>Новый пароль</th><th></th></tr></thead>
+    <thead><tr><th>Логин</th><th>Имя</th><th>Роль</th><th>Добавлен</th><th>Новый пароль</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($users as $u): ?>
       <tr>
         <td><b><?= e($u['login']) ?></b><?= (int)$u['id'] === (int)$user['id'] ? ' <span class="tag on">это вы</span>' : '' ?></td>
         <td><?= e($u['name']) ?></td>
+        <td><?php if ((int)$u['id'] === (int)$user['id']): ?><span class="tag"><?= is_staff($u) ? 'Сотрудник' : 'Администратор' ?></span><?php else: ?>
+          <form method="post" style="margin:0" class="fld"><?= csrf_field() ?><input type="hidden" name="action" value="role"><input type="hidden" name="id" value="<?= (int)$u['id'] ?>">
+            <select name="role" onchange="this.form.submit()" style="padding:7px 10px;min-width:150px"><option value="staff" <?= is_staff($u) ? 'selected' : '' ?>>Сотрудник</option><option value="admin" <?= is_staff($u) ? '' : 'selected' ?>>Администратор</option></select>
+          </form><?php endif; ?></td>
         <td class="mut"><?= $u['created_at'] ? e(date('d.m.Y', strtotime($u['created_at']))) : '' ?></td>
         <td>
           <form method="post" style="display:flex;gap:6px;margin:0" class="fld">
@@ -76,8 +107,9 @@ admin_header('Пользователи', 'users', $user);
     <legend>Добавить пользователя</legend>
     <div class="grid2">
       <div class="fld"><label for="u_login">Логин</label><input id="u_login" name="login" autocomplete="off" value="<?= e($_POST['login'] ?? '') ?>"></div>
-      <div class="fld"><label for="u_name">Имя</label><input id="u_name" name="name" value="<?= e($_POST['name'] ?? '') ?>" placeholder="Например: Айбек"></div>
+      <div class="fld"><label for="u_name">Фамилия и инициалы</label><input id="u_name" name="name" value="<?= e($_POST['name'] ?? '') ?>" placeholder="Например: Умаралиева Д.У."></div>
     </div>
+    <div class="fld"><label for="u_role">Роль</label><select id="u_role" name="role"><option value="staff" <?= ($_POST['role'] ?? 'staff') === 'staff' ? 'selected' : '' ?>>Сотрудник — ход работ, журнал образцов</option><option value="admin" <?= ($_POST['role'] ?? '') === 'admin' ? 'selected' : '' ?>>Администратор — вся админ-панель</option></select><div class="hint">Имя сотрудника подставляется в журнал как «принял образцы» и пишется в историю изменений.</div></div>
     <div class="fld"><label for="u_pass">Пароль</label><input id="u_pass" name="password" type="password" autocomplete="new-password"><div class="hint">Не короче 8 символов.</div></div>
     <div><button class="btn pr" type="submit">Добавить</button></div>
   </fieldset>

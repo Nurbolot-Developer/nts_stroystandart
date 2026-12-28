@@ -52,6 +52,8 @@ function apply_menu(string $label = 'Подать заявку', string $cls = '
         ['/#contacts', 'Испытания материалов', 'Бетон, цемент, кирпич, растворы и др.', '<path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>'],
         ['/certification.php', 'Сертификация продукции', 'Заполнить онлайн: заявка и договор готовы сразу', '<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="m9 14 2 2 4-4"/>'],
         ['/certification.php?mode=file', 'Сертификация: отправить бланк', 'Загрузить заполненную заявку Word, PDF или скан', '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>'],
+        ['/instrukciya.php', 'Инструкция и документы', 'Как заполнить заявку и договор, что принести', '<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/>'],
+        ['/status.php', 'Статус моей заявки', 'Узнать, на каком этапе работа', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'],
     ];
     $h = '<details class="' . $cls . '"><summary class="btn btn-o">' . e($label) . '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="apply-menu" role="menu">';
     foreach ($items as [$href, $t, $d, $ic]) {
@@ -75,6 +77,7 @@ function site_header(array $m = []): void
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title><?= e($title) ?></title>
 <meta name="description" content="<?= e($desc) ?>">
+<?php if (!empty($m['noindex'])): ?><meta name="robots" content="noindex,nofollow"><?php endif; ?>
 <link rel="canonical" href="<?= e($url) ?>">
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($m['title'] ?? 'НТЦ Стройстандарт') ?>">
@@ -120,6 +123,8 @@ function site_header(array $m = []): void
         <a href="/#contacts">Испытания материалов</a>
         <a href="/certification.php">Сертификация онлайн</a>
         <a href="/certification.php?mode=file">Сертификация: отправить бланк</a>
+        <a href="/instrukciya.php">Инструкция и документы</a>
+        <a href="/status.php">Статус моей заявки</a>
       </div>
     </nav>
     <?= apply_menu() ?>
@@ -143,7 +148,7 @@ function site_footer(): void
         <p>Испытания строительных материалов, контроль качества, экспертиза и сертификация в Кыргызстане.</p>
       </div>
       <div><h4>Центр</h4><ul><li><a href="/#about">О центре</a></li><li><a href="/accreditation.php">Аккредитация</a></li><li><a href="/#calc">Калькулятор класса бетона</a></li><li><a href="/#process">Как мы работаем</a></li><li><a href="/#documents">Документы</a></li><li><a href="/news.php">Новости</a></li></ul></div>
-      <div><h4>Услуги</h4><ul><?php foreach ($services as $s): ?><li><a href="/service.php?slug=<?= e($s['slug']) ?>"><?= e($s['title']) ?></a></li><?php endforeach; ?><li><a href="/certification.php">Заявка на сертификацию</a></li></ul></div>
+      <div><h4>Услуги</h4><ul><?php foreach ($services as $s): ?><li><a href="/service.php?slug=<?= e($s['slug']) ?>"><?= e($s['title']) ?></a></li><?php endforeach; ?><li><a href="/certification.php">Заявка на сертификацию</a></li><li><a href="/instrukciya.php">Инструкция и документы</a></li><li><a href="/status.php">Статус заявки</a></li></ul></div>
       <div><h4>Контакты</h4><ul>
         <li><a href="tel:<?= e(tel_href(setting('phone'))) ?>"><?= e(setting('phone')) ?></a></li>
         <?php if (setting('phone2')): ?><li><a href="tel:<?= e(tel_href(setting('phone2'))) ?>"><?= e(setting('phone2')) ?></a></li><?php endif; ?>

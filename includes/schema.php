@@ -4,7 +4,7 @@
  */
 declare(strict_types=1);
 
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 10;
 
 const SETTINGS_DEFAULTS = [
     'phone'          => '+996 556 606 072',
@@ -13,6 +13,8 @@ const SETTINGS_DEFAULTS = [
     'email'          => 'nts_sts@mail.ru',
     'address'        => 'г. Ош, ул. Раззакова, 15В',
     'hours'          => 'Пн–Пт 9:00–18:00',
+    'map'            => '40.558613, 72.806547',
+    'work_days'      => '30',
     'company'        => 'ОсОО «НТЦ Стройстандарт»',
     'hero_title'     => 'Качество строительства начинается',
     'hero_accent'    => 'с точных испытаний',
@@ -34,7 +36,7 @@ function table_defs(): array
 {
     return [
         'users' => [
-            'id' => 'pk', 'login' => 'str:60', 'name' => 'str:120', 'pass_hash' => 'str:255', 'created_at' => 'dt',
+            'id' => 'pk', 'login' => 'str:60', 'name' => 'str:120', 'pass_hash' => 'str:255', 'role' => 'str:10', 'stages' => 'str?:60', 'created_at' => 'dt',
         ],
         'settings' => [
             'skey' => 'key:60', 'svalue' => 'text',
@@ -73,6 +75,48 @@ function table_defs(): array
             'org_name' => 'str:250', 'inn' => 'str:40', 'phone' => 'str:40', 'email' => 'str?:160', 'product' => 'text?',
             'data' => 'text', 'files' => 'text?', 'assignee' => 'str?:80', 'amount' => 'money?', 'comment' => 'text?', 'ip' => 'str?:45',
         ],
+        'samples' => [
+            'id' => 'pk', 'year' => 'int', 'rec_no' => 'str?:20', 'rec_key' => 'str?:40', 'rec_date' => 'date', 'product' => 'text?',
+            'company' => 'str?:250', 'company_inn' => 'str?:20', 'kind' => 'str?:40',
+            'dir_no' => 'str?:40', 'dir_key' => 'str?:60', 'dir_date' => 'date', 'app_no' => 'str?:40', 'app_date' => 'date',
+            'delivered_by' => 'str?:160', 'qty' => 'str?:160', 'distribution' => 'str?:250', 'arbitrage' => 'str?:160',
+            'received_by' => 'str?:160', 'status' => 'str?:20', 'test_date' => 'str?:60', 'work_id' => 'int', 'due_date' => 'date',
+            'prot_no' => 'str?:80', 'prot_key' => 'str?:100', 'prot_date' => 'date', 'note' => 'text?',
+            'created_by' => 'str?:120', 'created_at' => 'dt', 'updated_by' => 'str?:120', 'updated_at' => 'dt',
+        ],
+        'works' => [
+            'id' => 'pk', 'year' => 'int', 'stage' => 'int', 'stage_since' => 'dt', 'source' => 'str?:10', 'cert_request_id' => 'int', 'email' => 'str?:160', 'track_token' => 'str?:40', 'orig_at' => 'dt', 'orig_by' => 'str?:120',
+            'app_no' => 'str?:40', 'app_key' => 'str?:60', 'app_date' => 'date', 'due_date' => 'date',
+            'company' => 'str?:250', 'company_inn' => 'str?:20', 'phone' => 'str?:40', 'product' => 'text?', 'kind' => 'str?:40', 'scheme' => 'str?:60',
+            'dir_no' => 'str?:40', 'dir_key' => 'str?:60', 'dir_date' => 'date', 'qty' => 'str?:160', 'delivered_by' => 'str?:160', 'sample_id' => 'int',
+            'test_from' => 'date', 'test_to' => 'date',
+            'prot_no' => 'str?:80', 'prot_key' => 'str?:100', 'prot_date' => 'date',
+            'cert_no' => 'str?:80', 'cert_key' => 'str?:100', 'cert_date' => 'date', 'cert_valid' => 'date',
+            'issued_to' => 'str?:160', 'issued_date' => 'date', 'note' => 'text?', 'volume' => 'str?:250', 'executor' => 'str?:160',
+            'created_by' => 'str?:120', 'created_at' => 'dt', 'updated_at' => 'dt',
+        ],
+        'protocols' => [
+            'id' => 'pk', 'year' => 'int', 'prot_no' => 'str?:80', 'prot_key' => 'str?:100', 'prot_date' => 'date',
+            'sample_id' => 'int', 'work_id' => 'int', 'dir_no' => 'str?:40', 'app_no' => 'str?:40',
+            'author' => 'str?:120', 'product' => 'text?', 'received_date' => 'date', 'passed_by' => 'str?:120',
+            'status' => 'str?:20', 'cert_no' => 'str?:120', 'company' => 'str?:250', 'cert_status' => 'str?:20', 'note' => 'text?',
+            'created_by' => 'str?:120', 'created_at' => 'dt', 'updated_by' => 'str?:120', 'updated_at' => 'dt',
+        ],
+        'eo' => [
+            'id' => 'pk', 'year' => 'int', 'row_no' => 'str?:20', 'row_key' => 'str?:40', 'eo_date' => 'date',
+            'cert_no' => 'str?:120', 'cert_key' => 'str?:140', 'company' => 'str?:250', 'prot_status' => 'str?:10', 'cert_status' => 'str?:10',
+            'info' => 'text?', 'scans' => 'text?', 'work_id' => 'int', 'prot_id' => 'int',
+            'created_by' => 'str?:120', 'created_at' => 'dt', 'updated_by' => 'str?:120', 'updated_at' => 'dt',
+        ],
+        'work_log' => [
+            'id' => 'pk', 'work_id' => 'int', 'user_name' => 'str?:120', 'at' => 'dt', 'what' => 'text?',
+        ],
+        'notices' => [
+            'id' => 'pk', 'user_id' => 'int', 'work_id' => 'int', 'text' => 'text?', 'created_at' => 'dt', 'read_at' => 'dt',
+        ],
+        'sample_log' => [
+            'id' => 'pk', 'sample_id' => 'int', 'user_name' => 'str?:120', 'at' => 'dt', 'what' => 'text?',
+        ],
         'documents' => [
             'id' => 'pk', 'title' => 'str:250', 'category' => 'str:20', 'code' => 'str?:80', 'file' => 'str?:255',
             'sort' => 'int', 'published' => 'int', 'updated_at' => 'dt',
@@ -108,15 +152,32 @@ function create_tables(PDO $pdo): void
     }
     $idx = [
         ['requests', 'idx_req_status', 'status'], ['requests', 'idx_req_ip', 'ip, created_at'],
-        ['services', 'idx_srv_slug', 'slug'], ['scope', 'idx_scope_sort', 'sort, id'], ['cert_requests', 'idx_cert_token', 'token'], ['cert_requests', 'idx_cert_status', 'status'], ['scope', 'idx_scope_body', 'body'], ['news', 'idx_news_slug', 'slug'], ['users', 'idx_users_login', 'login'],
+        ['services', 'idx_srv_slug', 'slug'], ['scope', 'idx_scope_sort', 'sort, id'], ['cert_requests', 'idx_cert_token', 'token'], ['cert_requests', 'idx_cert_status', 'status'], ['scope', 'idx_scope_body', 'body'], ['news', 'idx_news_slug', 'slug'], ['users', 'idx_users_login', 'login'], ['samples', 'idx_samples_year', 'year, rec_date'], ['works', 'idx_works_stage', 'stage'], ['works', 'idx_works_year', 'year, app_date'], ['work_log', 'idx_wlog_work', 'work_id'], ['protocols', 'idx_prot_sample', 'sample_id'], ['protocols', 'idx_prot_work', 'work_id'], ['samples', 'idx_samples_work', 'work_id'], ['notices', 'idx_notices_user', 'user_id, read_at'], ['eo', 'idx_eo_cert', 'cert_key'], ['works', 'idx_works_track', 'track_token'], ['eo', 'idx_eo_year', 'year, eo_date'], ['sample_log', 'idx_slog_sample', 'sample_id'],
     ];
     foreach ($idx as [$t, $n, $c]) {
         try {
             $pdo->exec($sqlite ? "CREATE INDEX IF NOT EXISTS $n ON $t ($c)" : "CREATE INDEX `$n` ON `$t` ($c)");
         } catch (PDOException $e) { /* индекс уже есть */ }
     }
+    // журнал образцов: одинаковый номер записи, направления или протокола в одном году невозможен
+    foreach ([['samples', 'uq_samples_rec', 'year, rec_key'], ['samples', 'uq_samples_dir', 'year, dir_key'], ['samples', 'uq_samples_prot', 'year, prot_key'],
+              ['works', 'uq_works_app', 'year, app_key'], ['works', 'uq_works_dir', 'year, dir_key'], ['works', 'uq_works_prot', 'year, prot_key'], ['works', 'uq_works_cert', 'year, cert_key'], ['protocols', 'uq_prot_no', 'year, prot_key'], ['eo', 'uq_eo_row', 'year, row_key']] as [$t, $n, $c]) {
+        try {
+            $pdo->exec($sqlite ? "CREATE UNIQUE INDEX IF NOT EXISTS $n ON $t ($c)" : "CREATE UNIQUE INDEX `$n` ON `$t` ($c)");
+        } catch (PDOException $e) { /* индекс уже есть */ }
+    }
     // v4: ОС, ИЛ и ОК — новые колонки в таблицах, созданных раньше
     $add = [
+        ['users', 'role', "VARCHAR(10) NOT NULL DEFAULT ''", "TEXT NOT NULL DEFAULT ''"],
+        ['users', 'stages', 'VARCHAR(60) NULL', 'TEXT NULL'],
+        ['samples', 'work_id', 'INTEGER NOT NULL DEFAULT 0', 'INTEGER NOT NULL DEFAULT 0'],
+        ['works', 'volume', 'VARCHAR(250) NULL', 'TEXT NULL'],
+        ['works', 'email', 'VARCHAR(160) NULL', 'TEXT NULL'],
+        ['works', 'track_token', 'VARCHAR(40) NULL', 'TEXT NULL'],
+        ['works', 'orig_at', 'DATETIME NULL', 'TEXT NULL'],
+        ['works', 'orig_by', 'VARCHAR(120) NULL', 'TEXT NULL'],
+        ['samples', 'due_date', 'DATE NULL', 'TEXT NULL'],
+        ['works', 'executor', 'VARCHAR(160) NULL', 'TEXT NULL'],
         ['certificates', 'body', "VARCHAR(4) NOT NULL DEFAULT 'il'", "TEXT NOT NULL DEFAULT 'il'"],
         ['certificates', 'scope_file', 'VARCHAR(255) NULL', 'TEXT NULL'],
         ['certificates', 'standard', 'VARCHAR(160) NULL', 'TEXT NULL'],

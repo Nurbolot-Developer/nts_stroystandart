@@ -1,15 +1,27 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../includes/works.php';
 
 function admin_header(string $title, string $active, array $user): void
 {
+    if (function_exists('import_web_requests')) import_web_requests();   // заявки с сайта сразу попадают в журнал
     $badges = [
         'requests' => (int)q("SELECT COUNT(*) FROM requests WHERE status = 'new'")->fetchColumn(),
         'cert'     => (int)q("SELECT COUNT(*) FROM cert_requests WHERE status = 'new'")->fetchColumn(),
+        'samples'  => (int)q("SELECT COUNT(*) FROM samples WHERE status IN ('accepted', 'testing') AND rec_date >= ?", [date('Y-m-d', strtotime('-30 days'))])->fetchColumn(),
+        'notices'  => (int)q('SELECT COUNT(*) FROM notices WHERE user_id = ? AND read_at IS NULL', [(int)$user['id']])->fetchColumn(),
     ];
+    $myStages = array_filter(array_map('intval', explode(',', (string)($user['stages'] ?? ''))));
+    $badges['works'] = (int)q('SELECT COUNT(*) FROM works WHERE stage IN (' . ($myStages ? implode(',', $myStages) : (is_staff($user) ? '0' : '1')) . ')')->fetchColumn();
     $nav = [
         'dash'      => ['/admin/', 'Обзор', '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>'],
-        'requests'  => ['/admin/requests.php', 'Заявки', '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 14h6"/>'],
+        'requests'  => ['/admin/requests.php', 'Онлайн-заявки', '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 14h6"/>'],
+        'control'   => ['/admin/control.php', 'Сводка и аналитика', '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'],
+        'works'     => ['/admin/works.php', 'Журнал заявок', '<path d="M3 5h4v14H3zM10 5h4v9h-4zM17 5h4v5h-4z"/>'],
+        'samples'   => ['/admin/samples.php', 'Журнал направлений', '<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/>'],
+        'protocols' => ['/admin/protocols.php', 'Журнал протоколов', '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'],
+        'eo'        => ['/admin/eo.php', 'Единое окно', '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'],
+        'notices'   => ['/admin/notices.php', 'Уведомления', '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'],
         'cert'      => ['/admin/certification.php', 'Сертификация', '<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="m9 14 2 2 4-4"/>'],
         'services'  => ['/admin/content.php?e=services', 'Услуги', '<path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>'],
         'news'      => ['/admin/content.php?e=news', 'Новости', '<path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5M8 12h5M8 16h3"/>'],
@@ -21,6 +33,8 @@ function admin_header(string $title, string $active, array $user): void
         'update'    => ['/admin/update.php', 'Обновление сайта', '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'],
         'users'     => ['/admin/users.php', 'Пользователи', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'],
     ];
+    $staff = is_staff($user);
+    if ($staff) $nav = array_intersect_key($nav, ['control' => 1, 'works' => 1, 'samples' => 1, 'protocols' => 1, 'eo' => 1, 'notices' => 1]);
     $v = @filemtime(__DIR__ . '/assets/admin.css') ?: 1;
     ?><!DOCTYPE html>
 <html lang="ru">
@@ -28,19 +42,24 @@ function admin_header(string $title, string $active, array $user): void
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title><?= e($title) ?> — Админ-панель НТЦ Стройстандарт</title>
+<title><?= e($title) ?> — <?= $staff ? 'Кабинет' : 'Админ-панель' ?> НТЦ Стройстандарт</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/admin/assets/admin.css?v=<?= $v ?>">
 </head>
 <body>
 <aside class="side">
-  <a class="logo" href="/admin/">
+  <a class="logo" href="<?= $staff ? '/admin/works.php' : '/admin/' ?>">
     <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 89 24 50 44 11 24z" fill="#FFDDBE"/><path d="m38 22 8 7 15-13" fill="none" stroke="#1F2932" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#F47B20"><path d="M11 28 49 48v10L11 38zM11 41 49 61v10L11 51zM11 54 49 74v10L11 64zM11 67 49 87v10L11 77z"/></g><g fill="#fff"><path d="M51 48 89 28v10L51 58zM51 61 89 41v10L51 71zM51 74 89 54v10L51 84zM51 87 89 67v10L51 97z"/></g></svg>
-    <span><small>АДМИН-ПАНЕЛЬ</small><b>СТРОЙСТАНДАРТ</b></span>
+    <span><small><?= $staff ? 'ЛИЧНЫЙ КАБИНЕТ' : 'АДМИН-ПАНЕЛЬ' ?></small><b>СТРОЙСТАНДАРТ</b></span>
   </a>
+  <form class="gsearch" action="/admin/search.php" method="get" role="search" autocomplete="off">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="gq" name="q" placeholder="Поиск по номеру, компании…" aria-label="Поиск по всем журналам" value="<?= e($active === '' && isset($_GET['q']) ? (string)$_GET['q'] : '') ?>"><kbd>Ctrl K</kbd>
+  </form>
+  <div id="gdrop" class="gdrop" hidden></div>
   <nav>
     <?php foreach ($nav as $k => [$href, $label, $icon]): ?>
-      <a href="<?= $href ?>" class="<?= $k === $active ? 'on' : '' ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $icon ?></svg><?= e($label) ?><?php if (!empty($badges[$k])): ?><em><?= $badges[$k] ?></em><?php endif; ?></a>
+      <a href="<?= $href ?>" class="<?= $k === $active ? 'on' : '' ?>"<?= $k === 'notices' ? ' id="nav-notices"' : '' ?>><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $icon ?></svg><?= e($label) ?><?php if (!empty($badges[$k])): ?><em><?= $badges[$k] ?></em><?php endif; ?></a>
     <?php endforeach; ?>
   </nav>
   <div class="me">
@@ -48,6 +67,35 @@ function admin_header(string $title, string $active, array $user): void
     <div><b><?= e($user['name'] ?: $user['login']) ?></b><a href="/admin/logout.php">Выйти</a></div>
   </div>
 </aside>
+<script>
+(function(){var t=document.title.replace(/^\(\d+\)\s*/,'');
+function upd(n){var a=document.getElementById('nav-notices');if(!a)return;var em=a.querySelector('em');
+  if(n>0){if(!em){em=document.createElement('em');a.appendChild(em)}em.textContent=n;document.title='('+n+') '+t}else{if(em)em.remove();document.title=t}}
+upd(<?= (int)$badges['notices'] ?>);
+setInterval(function(){fetch('/admin/notices.php?count=1',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){upd(j.n|0)}).catch(function(){})},60000);
+})();
+</script>
+<script>
+(function(){var i=document.getElementById('gq'),d=document.getElementById('gdrop'),tm,cur=-1,last='';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function links(){return d.querySelectorAll('a.gi')}
+function sel(n){var l=links();if(!l.length)return;cur=(n+l.length)%l.length;[].forEach.call(l,function(a,k){a.classList.toggle('on',k===cur)});l[cur].scrollIntoView({block:'nearest'})}
+function show(j){cur=-1;var h='';if(j.alt)h+='<div class="galt">Раскладка исправлена: «'+esc(j.alt)+'»</div>';
+  j.groups.forEach(function(g){h+='<div class="gg">'+esc(g.label)+'</div>';g.items.forEach(function(x){
+    h+='<a class="gi" href="'+esc(x.url)+'"><span class="st t'+esc(x.type)+'">'+esc(x.type)+'</span><span class="gn"><b>№ '+esc(x.no)+'</b><small>'+esc(x.date_ru)+'</small></span><span class="gt"><b>'+esc(x.title||'—')+'</b><small>'+esc(x.sub)+(x.extra?' · '+esc(x.extra):'')+'</small></span><span class="pill" style="--c:'+esc(x.tagc)+'">'+esc(x.tag)+'</span></a>'})});
+  if(!j.groups.length)h+='<div class="gnone">Ничего не найдено по «'+esc(j.q)+'»</div>';
+  h+='<a class="gall" href="/admin/search.php?q='+encodeURIComponent(j.q)+'">Все результаты и подсказки по поиску →</a>';
+  d.innerHTML=h;d.hidden=false}
+function run(){var v=i.value.trim();if(v===last)return;last=v;if(!v){d.hidden=true;return}
+  fetch('/admin/search.php?json=1&q='+encodeURIComponent(v),{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(j.q===i.value.trim())show(j)}).catch(function(){})}
+i.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(run,180)});
+i.addEventListener('focus',function(){if(i.value.trim()&&d.innerHTML)d.hidden=false});
+i.addEventListener('keydown',function(e){if(e.key==='ArrowDown'){e.preventDefault();sel(cur+1)}else if(e.key==='ArrowUp'){e.preventDefault();sel(cur-1)}
+  else if(e.key==='Enter'&&cur>=0){e.preventDefault();location.href=links()[cur].href}else if(e.key==='Escape'){d.hidden=true;i.blur()}});
+document.addEventListener('click',function(e){if(!d.contains(e.target)&&e.target!==i)d.hidden=true});
+document.addEventListener('keydown',function(e){var t=e.target.tagName;if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K'||e.key==='л'||e.key==='Л')||(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(t)&&!e.target.isContentEditable)){e.preventDefault();i.focus();i.select()}});
+})();
+</script>
 <main class="main">
 <?php if ($m = flash()): ?><div class="flash"><?= e($m) ?></div><?php endif; ?>
 <?php

@@ -18,3 +18,6 @@ includes/seed/*.pdf
 
 .DS_Store
 Thumbs.db
+
+# Архивы обновлений, собранные tools/build-update.sh
+dist/

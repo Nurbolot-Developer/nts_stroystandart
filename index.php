@@ -274,6 +274,7 @@ site_header();
         <div class="ok" id="ok" hidden></div>
       </form>
     </div>
+    <div class="wrap"><?= map_block() ?></div>
   </section>
 </main>
 <?php site_footer();
