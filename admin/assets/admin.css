@@ -371,3 +371,250 @@ form.mk button:hover{filter:brightness(.95);outline:1px solid currentColor}
 .trackbox .tlink{display:flex;gap:8px}.trackbox .tlink input{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font:12.5px Consolas,monospace;background:#F7F8FA}
 .trackbox .tbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .trackbox .btn.wa{background:#25D366;border-color:#25D366;color:#fff}
+
+/* =====================================================================
+   iOS-тема админ-панели. Подключается поверх стилей выше (те же классы).
+   Палитра и формы — как в iOS / iPadOS: светлый «сгруппированный» фон,
+   белые карточки со скруглением, тонкие разделители, сегментные переключатели.
+   ===================================================================== */
+:root{
+  --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI Variable Text","Segoe UI",system-ui,Roboto,sans-serif;
+  --fd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --light:#F2F2F7; --line:rgba(60,60,67,.13); --ink:#1C1C1E; --muted:#8A8A8E;
+  --fill:rgba(118,118,128,.12); --fill2:rgba(118,118,128,.08);
+  --orange:#F47B20; --orange-d:#D9640E; --peach:#FFF1E4;
+  --green:#248A3D; --red:#D70015;
+  --ios-green:#34C759; --ios-red:#FF3B30; --ios-blue:#007AFF; --ios-yellow:#FFCC00; --ios-purple:#AF52DE; --ios-teal:#30B0C7;
+  --r:14px; --sh:0 1px 2px rgba(0,0,0,.04),0 1px 1px rgba(0,0,0,.02);
+}
+body{background:var(--light);color:var(--ink);font:15px/1.47 var(--f);-webkit-font-smoothing:antialiased;letter-spacing:-.005em;grid-template-columns:264px minmax(0,1fr)}
+h1{font:700 32px/1.15 var(--fd);letter-spacing:-.022em}
+h2{font:700 20px/1.25 var(--fd);letter-spacing:-.015em}
+h3{font-family:var(--fd);letter-spacing:-.01em}
+:focus-visible{outline:3px solid rgba(244,123,32,.45);outline-offset:2px;border-radius:8px}
+::selection{background:rgba(244,123,32,.22)}
+
+/* ---------- боковая панель как в iPadOS ---------- */
+.side{background:rgba(246,246,248,.86);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);color:var(--ink);border-right:1px solid var(--line);padding:16px 12px 14px;overflow-y:auto}
+.side .logo{border-bottom:0;padding:6px 10px 16px;margin-bottom:4px}
+.side .logo svg{width:34px;height:34px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}
+.side .logo small{color:var(--muted);letter-spacing:.18em;font-weight:600}
+.side .logo b{color:var(--ink);font:800 15px var(--fd);letter-spacing:.01em}
+.side nav{gap:1px}
+.side nav a{color:var(--ink);font-weight:500;font-size:15px;padding:8px 10px;border-radius:10px;gap:12px}
+.side nav a svg{width:28px;height:28px;padding:5px;border-radius:8px;background:var(--orange);color:#fff;opacity:1;stroke-width:2}
+.side nav a:hover{background:var(--fill2);color:var(--ink)}
+.side nav a.on{background:var(--orange);color:#fff;box-shadow:0 4px 12px -4px rgba(244,123,32,.55)}
+.side nav a.on svg{background:rgba(255,255,255,.22)}
+.side nav a em{background:var(--ios-red);color:#fff;font-size:12px;min-width:20px;text-align:center;padding:1px 7px}
+.side nav a.on em{background:#fff;color:var(--orange-d)}
+/* цвета иконок по смыслу, как в «Настройках» iOS */
+.side nav a[href="/admin/"] svg{background:#636366}
+.side nav a[href*="requests"] svg{background:var(--ios-blue)}
+.side nav a[href*="control"] svg{background:#5856D6}
+.side nav a[href*="works"] svg{background:var(--orange)}
+.side nav a[href*="samples"] svg{background:var(--ios-purple)}
+.side nav a[href*="protocols"] svg{background:var(--ios-green)}
+.side nav a[href*="eo.php"] svg{background:var(--ios-teal)}
+.side nav a[href*="notices"] svg{background:var(--ios-red)}
+.side nav a[href*="certification"] svg{background:#0A84FF}
+.side nav a[href*="content"] svg,.side nav a[href*="services"] svg,.side nav a[href*="news"] svg,.side nav a[href*="team"] svg{background:#FF9F0A}
+.side nav a[href*="scope"] svg,.side nav a[href*="documents"] svg,.side nav a[href*="certificates"] svg{background:#64D2FF}
+.side nav a[href*="settings"] svg,.side nav a[href*="update"] svg,.side nav a[href*="users"] svg{background:#8E8E93}
+.side nav a.on svg{background:rgba(255,255,255,.22)!important}
+.side .me{border-top:1px solid var(--line);padding:12px 10px 0;font-size:14px}
+.side .me .site{color:var(--orange-d);font-weight:600}
+.side .me div a{color:var(--ios-blue)}
+
+/* поиск в боковой панели — как поле поиска iOS */
+.gsearch{margin:0 0 12px}
+.gsearch input{background:var(--fill);border:0;color:var(--ink);border-radius:10px;padding:9px 60px 9px 34px;font-size:15px}
+.gsearch input::placeholder{color:var(--muted)}
+.gsearch svg{color:var(--muted)}
+.gsearch input:focus{background:#fff;box-shadow:0 0 0 3px rgba(244,123,32,.3)}
+.gsearch kbd{border:0;background:rgba(118,118,128,.16);color:var(--muted);border-radius:6px}
+.gdrop{border:0;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.18),0 0 0 1px var(--line);background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);left:278px}
+.gdrop a.gi{border-radius:12px}.gdrop a.gi:hover,.gdrop a.gi.on{background:rgba(244,123,32,.1)}
+.gdrop .gg{color:var(--muted);letter-spacing:.02em;text-transform:none;font-size:13px;font-weight:600}
+
+/* ---------- основная область ---------- */
+.main{padding:30px 32px 70px}
+.ph{margin-bottom:20px;align-items:flex-end}
+.ph .sub{color:var(--muted);font-size:15px}
+.flash{background:#E9F8EE;color:#1B6E33;border:0;border-radius:var(--r);box-shadow:var(--sh)}
+.err{background:#FFECEC;color:var(--red);border:0;border-radius:var(--r)}
+
+/* кнопки iOS: заполненная, серая, опасная */
+.btn{font:600 15px/1 var(--f);padding:11px 18px;border-radius:12px;border:0;background:var(--fill);color:var(--orange-d);transition:transform .12s,filter .15s,background .15s}
+.btn:hover{background:rgba(118,118,128,.18);border:0}
+.btn:active{transform:scale(.97)}
+.btn.pr{background:var(--orange);color:#fff;box-shadow:0 6px 16px -8px rgba(244,123,32,.8)}
+.btn.pr:hover{background:var(--orange-d)}
+.btn.dk{background:var(--ink);color:#fff}
+.btn.danger{background:rgba(255,59,48,.1);color:var(--ios-red)}
+.btn.danger:hover{background:rgba(255,59,48,.16)}
+.btn.sm{padding:7px 12px;font-size:13.5px;border-radius:9px}
+.btn.big{padding:16px;font-size:17px;border-radius:14px}
+.btn.wa,.trackbox .btn.wa{background:var(--ios-green);color:#fff}
+
+/* карточки и группы */
+.card,fieldset,.tbl,.kpi > div,.chain,.steps,.nextnums,.quick a,.sres,.pager a{border:0;box-shadow:var(--sh);border-radius:var(--r)}
+.card{border-radius:18px}
+.card.pad{padding:20px 22px}
+fieldset{background:#fff;border-radius:18px;padding:18px 20px}
+legend{font:600 13px var(--f);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:0;float:left;width:100%;margin:0 0 2px}
+legend + *{clear:both}
+
+/* KPI — плитки как виджеты iOS */
+.kpi{gap:12px}
+.kpi > div{padding:16px 18px;border-radius:18px;background:#fff}
+.kpi span{font-size:13px;font-weight:600;color:var(--muted)}
+.kpi b{font:700 30px/1.15 var(--fd);letter-spacing:-.02em}
+.kpi .warn,.kpi .warn.bad{background:linear-gradient(160deg,#FFF4EA,#FFE6D2);box-shadow:none}
+.kpi .warn b{color:#C2410C}.kpi .bad b{color:var(--ios-red)}
+
+/* сегментные переключатели: вкладки, фильтры, периоды, этапы */
+.tabs,.ftabs,.stagebar{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--fill);border-radius:11px;margin-bottom:14px}
+.tabs a,.ftabs a,.stagebar a{border:0;background:transparent;border-radius:9px;padding:7px 13px;font-size:14px;font-weight:500;color:var(--ink);box-shadow:none}
+.tabs a:hover,.ftabs a:hover,.stagebar a:hover{background:rgba(255,255,255,.55)}
+.tabs a.on,.ftabs a.on,.stagebar a.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.04)}
+.tabs a.on em,.ftabs a.on em,.stagebar a.on em{color:var(--muted);background:transparent}
+.ftabs a em{background:transparent}
+.stagebar a.mine{background:rgba(244,123,32,.12);color:#9A3412}
+.seg{background:var(--fill);border:0;border-radius:11px}
+.seg a{color:var(--ink);font-weight:500;border-radius:9px}
+.seg a.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.08)}
+
+/* вкладки журналов — крупный сегмент сверху */
+.jtabs{display:flex;gap:2px;padding:4px;background:var(--fill);border:0;border-radius:13px;margin:0 0 22px;width:max-content;max-width:100%}
+.jtabs a{background:transparent;border:0;border-radius:10px;top:0;padding:9px 18px;color:var(--ink);align-items:center}
+.jtabs a:hover{background:rgba(255,255,255,.55)}
+.jtabs a b{font-weight:600}
+.jtabs a em{font:600 12px var(--f);color:var(--muted);background:rgba(118,118,128,.14);border-radius:999px;padding:1px 8px}
+.jtabs a.on{background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.jtabs a.on::before{display:none}
+.jtabs a.on em{background:var(--orange);color:#fff}
+.jtabs a.one b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:#5856D6;margin-right:7px;vertical-align:1px}
+
+/* поля ввода — заливка без рамки */
+.tools input,.tools select,.bigsearch input,.ins-find input,
+.fld input[type=text],.fld input[type=email],.fld input[type=password],.fld input[type=number],.fld input[type=date],.fld input:not([type]),.fld select,.fld textarea,
+form.inl input,.trackbox .tlink input{background:var(--fill2);border:1px solid transparent;border-radius:11px;color:var(--ink);transition:background .15s,box-shadow .15s}
+.tools input,.tools select{padding:10px 13px}
+.tools input:focus,.tools select:focus,.bigsearch input:focus,form.inl input:focus,
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;background:#fff;border-color:transparent;box-shadow:0 0 0 3px rgba(244,123,32,.28)}
+.fld > label,.fld > .lbl{font-size:13px;font-weight:600;color:#3C3C43}
+.fld input.bad{background:#FFF1F0!important;box-shadow:0 0 0 2px rgba(255,59,48,.35)}.fld input.good{box-shadow:0 0 0 2px rgba(52,199,89,.45)}
+.chk.ok{color:var(--green)}.chk.no{color:var(--ios-red)}
+/* флажки — переключатели iOS */
+.check input[type=checkbox],td input[type=checkbox]{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:999px;background:rgba(120,120,128,.24);position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
+.check input[type=checkbox]::after,td input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}
+.check input[type=checkbox]:checked,td input[type=checkbox]:checked{background:var(--ios-green)}
+.check input[type=checkbox]:checked::after,td input[type=checkbox]:checked::after{transform:translateX(18px)}
+
+/* таблицы — как сгруппированный список iOS */
+.tbl{background:#fff;border-radius:18px}
+th{font:600 12px var(--f);letter-spacing:.02em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding:13px 14px 9px}
+td{border-bottom:1px solid var(--line);padding:13px 14px}
+tr:last-child td{border-bottom:0}
+tr.click:hover,.nt:hover{background:rgba(118,118,128,.06)}
+tr.click:active{background:rgba(118,118,128,.12)}
+.journal td.num,.journal a.no,table.dp td.n,.chipn,.chain .ch b,.gdrop .gn b,.sres .sno b,.jtabs a em,.wdl dd.m{font-family:var(--mono)}
+.journal a.no{color:var(--orange-d);font-weight:700}
+.journal tr.grp th{color:var(--orange-d);text-transform:none;font-size:12px;letter-spacing:0}
+.pill{font-size:12.5px;padding:4px 10px 4px 9px;background:color-mix(in srgb,var(--c) 13%,#fff);color:color-mix(in srgb,var(--c) 70%,#000)}
+.chipn{border-radius:7px;background:var(--fill);color:var(--ink)}
+.chipn.p{background:rgba(52,199,89,.14);color:#1B6E33}
+.tag{border-radius:7px;background:var(--fill)}
+.lbl2{border-radius:6px;background:#636366}
+.works tr.late{background:rgba(255,59,48,.045)}
+.works tr.mine td:first-child,tr.is-new td:first-child,.journal.one tr.late td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
+.pager a{background:#fff;border:0}.pager a.on{background:var(--orange);color:#fff}
+
+/* номера и подсказки */
+.nextnums{background:#fff;border:0;border-radius:16px;padding:10px 14px}
+.nextnums .lbl{color:var(--muted);font-weight:600}
+.takeno .btn{background:rgba(244,123,32,.12);color:#9A3412}
+.next{background:var(--fill2);border-radius:12px}
+.adddir{border:0;background:#FFF8F1;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(244,123,32,.18)}
+table.dp{border:0;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line)}
+table.dp th{background:transparent}
+
+/* шаги заявки — как индикатор прогресса iOS */
+.steps{padding:18px 8px;border-radius:18px;background:#fff}
+.steps .s::before{height:4px;top:13px;border-radius:2px;background:rgba(118,118,128,.16)}
+.steps .s.done::before,.steps .s.now::before{background:var(--ios-green)}
+.steps .s i{background:#E5E5EA;color:#8A8A8E}
+.steps .s.done i{background:var(--ios-green)}
+.steps .s.now i{background:var(--orange);box-shadow:0 0 0 6px rgba(244,123,32,.18)}
+
+/* цепочка связей */
+.chain{background:#fff;border-radius:18px;padding:12px}
+.chain .ch a,.chain .ch .cert{background:var(--fill2);border:0;border-radius:12px}
+.chain .ch a:hover{background:rgba(244,123,32,.1)}
+.chain .ch a.on{background:var(--ink);color:#fff}
+.chain .k1 a,.chain .k2 a,.chain .k3 a{border-left:0;position:relative;padding-left:16px}
+.chain .k1 a::before,.chain .k2 a::before,.chain .k3 a::before,.chain .k4 .cert::before{content:"";position:absolute;left:7px;top:9px;bottom:9px;width:3px;border-radius:2px;background:var(--ios-blue)}
+.chain .k2 a::before{background:var(--ios-purple)}.chain .k3 a::before{background:var(--ios-green)}
+.chain .k4 .cert{border-left:0;position:relative;padding-left:16px;background:var(--peach)}.chain .k4 .cert::before{background:var(--orange)}
+.chain .chl{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600}
+
+/* уведомления и история */
+.nt{border-bottom:1px solid var(--line)}.nt.new{background:rgba(244,123,32,.06)}.nt .dot{width:10px;height:10px}.nt.new .dot{background:var(--ios-blue)}
+.hist > div{border-top:1px solid var(--line)}
+
+/* аналитика */
+.c0{background:var(--ios-blue)}.c1{background:var(--ios-purple)}.c2{background:var(--ios-green)}
+.mb .cols i{border-radius:6px 6px 2px 2px}
+.hbar b{height:8px;background:var(--fill)}
+.attn{box-shadow:var(--sh),inset 0 0 0 1px rgba(255,59,48,.2)}
+.attg a{background:var(--fill2);border-radius:10px}.attg a:hover{background:rgba(244,123,32,.1)}
+
+/* поиск */
+.bigsearch input{padding:14px 16px;font-size:17px;border-radius:14px;background:#fff;box-shadow:var(--sh)}
+.sres{background:#fff;border-radius:16px}.sres:hover{background:#fff;box-shadow:0 0 0 2px rgba(244,123,32,.35)}
+.st{border-radius:8px}.st.tЗ{background:var(--ios-blue)}.st.tН{background:var(--ios-purple)}.st.tП{background:var(--ios-green)}.st.tЕ{background:var(--ios-teal)}
+
+/* перенос и прочее */
+.drop{border:2px dashed rgba(244,123,32,.35);border-radius:18px}
+.imps > div{background:var(--fill2);border-radius:14px}
+.origbox.wait{background:#FFF8F1;box-shadow:inset 0 0 0 1px rgba(244,123,32,.22)}
+.origbox.ok{background:#F0FBF3;box-shadow:inset 0 0 0 1px rgba(52,199,89,.3)}
+.note{background:rgba(255,204,0,.18);color:#7A5B00;border-radius:7px}
+
+/* вход */
+body.login{background:radial-gradient(1200px 600px at 20% 0%,#FFE6D2 0%,transparent 60%),radial-gradient(900px 500px at 100% 100%,#E5E5FF 0%,transparent 55%),var(--light)}
+.login-card{border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.12);padding:36px}
+.login-card .logo b{color:var(--ink)}
+
+/* ---------- телефон: нижняя панель вкладок как в iOS ---------- */
+@media (max-width:800px){
+  body{grid-template-columns:1fr}
+  .side{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 14px;background:#F6F6F8;-webkit-backdrop-filter:none;backdrop-filter:none;border-right:0;border-bottom:1px solid var(--line);overflow:visible;z-index:50}
+  .side .logo{padding:0;margin:0}.side .logo span{display:none}
+  .gsearch{flex:1;margin:0}.gsearch kbd{display:none}.gsearch input{padding-right:12px}
+  .gdrop{left:8px;right:8px;width:auto;top:60px}
+  .side nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(249,249,251,.92);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-top:1px solid var(--line);overflow-x:auto;z-index:60}
+  .side nav a{flex:0 0 auto;min-width:72px;flex-direction:column;gap:3px;padding:4px 6px;font-size:10.5px;font-weight:500;border-radius:10px;text-align:center;white-space:nowrap;color:var(--muted)}
+  .side nav a svg{display:block;width:26px;height:26px;padding:4px;background:transparent!important;color:var(--muted)}
+  .side nav a.on{background:transparent;color:var(--orange);box-shadow:none}
+  .side nav a.on svg{color:var(--orange);background:transparent!important}
+  .side nav a em{position:absolute;margin:0 0 0 22px;font-size:10px;padding:0 5px}
+  .side nav a{position:relative}
+  .side .me{display:none}
+  .main{padding:20px 14px 110px}
+  h1{font-size:28px}
+  .jtabs{width:100%;overflow-x:auto}
+  .tabs,.ftabs,.stagebar{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+  .tabs a,.ftabs a,.stagebar a,.jtabs a{white-space:nowrap;flex:none}
+  .ph .act{margin-left:0;width:100%}.ph .act .btn{flex:1 1 auto}
+}
+.steps .s.done i,.steps .s.now i{color:#fff}
+.wgrid > *{min-width:0}
+@media (max-width:1000px){.wgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:800px){.chain .ch a,.chain .ch .cert{white-space:normal}.chain .ch{min-width:150px}.wdl{grid-template-columns:110px minmax(0,1fr)}}
+.wgrid > div{grid-template-columns:minmax(0,1fr)}
+@media (max-width:1300px){.ana{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:800px){.seg{display:flex;overflow-x:auto;max-width:100%}.seg a{flex:none}.wdl dd{overflow-wrap:anywhere;min-width:0}}
+@media (max-width:800px){table.dp{display:block;overflow-x:auto;white-space:normal}}

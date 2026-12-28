@@ -44,6 +44,9 @@ function admin_header(string $title, string $active, array $user): void
 <meta name="robots" content="noindex,nofollow">
 <title><?= e($title) ?> — <?= $staff ? 'Кабинет' : 'Админ-панель' ?> НТЦ Стройстандарт</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F2F2F7">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/admin/assets/admin.css?v=<?= $v ?>">
 </head>
 <body>
