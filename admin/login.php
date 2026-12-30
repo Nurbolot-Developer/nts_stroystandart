@@ -30,7 +30,8 @@ set_cookie('nts_ck', '1', time() + 86400 * 30); // проверка, что бр
 <title>Вход — Админ-панель НТЦ Стройстандарт</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/admin/assets/admin.css?v=ios1">
+<link rel="stylesheet" href="/admin/assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?: 1 ?>">
+<script>(function(){var t;try{t=localStorage.getItem("nts-theme")}catch(e){}if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")})()</script>
 </head><body class="login">
 <form class="login-card form" method="post">
   <div class="logo">

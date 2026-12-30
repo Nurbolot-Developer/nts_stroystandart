@@ -210,7 +210,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (!$errors) {
                 flash($advance ? WORK_STAGES[$stage]['log'] . '. Заявка передана на этап «' . WORK_STAGES[$stage + 1]['name'] . '»' : 'Сохранено');
                 $ret = (string)($_POST['return'] ?? '');
-                if (str_starts_with($ret, '/admin/certs.php')) redirect($ret);   // действие из журнала сертификатов
+                if (preg_match('~^/admin/(certs\.php|today\.php|$)~', $ret)) redirect($ret);   // действие из журнала сертификатов
                 redirect($advance && $stage + 1 < 8 && !can_act($user, $stage + 1) ? $base : "$base?id=$id");
             }
         }
@@ -242,9 +242,16 @@ if (isset($card)) {
     $protBySample = [];
     foreach ($prots as $p) $protBySample[(int)$p['sample_id']][] = $p;
     $log = $isNew ? [] : q('SELECT * FROM work_log WHERE work_id = ? ORDER BY id DESC', [$wid])->fetchAll();
-    $done = [];
-    foreach (q('SELECT what, at FROM work_log WHERE work_id = ? ORDER BY id', [$wid])->fetchAll() as $l)
-        foreach (WORK_STAGES as $n => $s) if ($s['log'] && str_starts_with($l['what'], $s['log'])) $done[$n] = $l['at'];
+    $done = []; $doneBy = []; $events = [];   // события истории разложены по этапам
+    $cur = 1; $stageByName = [];
+    foreach (WORK_STAGES as $n => $s) $stageByName[$s['name']] = $n;
+    foreach (array_reverse($log) as $l) {
+        $hit = 0;
+        foreach (WORK_STAGES as $n => $s) if ($s['log'] && str_starts_with($l['what'], $s['log'])) $hit = $n;
+        if ($hit) { $done[$hit] = $l['at']; $doneBy[$hit] = $l['user_name']; $cur = min(8, $hit + 1); continue; }
+        if (preg_match('~^Возвращено на этап «(.+?)»~u', $l['what'], $m) && isset($stageByName[$m[1]])) $cur = $stageByName[$m[1]];
+        $events[$cur][] = $l;
+    }
     $val = fn($f) => (string)($card[$f] ?? '');
     $year = (int)($card['year'] ?? 0) ?: (int)date('Y');
     $companies = q("SELECT DISTINCT company FROM works WHERE company IS NOT NULL AND company <> '' ORDER BY company")->fetchAll(PDO::FETCH_COLUMN);
@@ -279,11 +286,9 @@ if (isset($card)) {
 <?php if (!$isNew): ?><?= record_chain($wid, 0, 0, 'work') ?><?php endif; ?>
 <?php if ($errors): ?><div class="err"><?= implode('<br>', array_map('e', $errors)) ?></div><?php endif; ?>
 
-<div class="steps">
-<?php foreach (WORK_STAGES as $n => $s): if ($n === 8) continue; $cls = $st > $n ? 'done' : ($st === $n ? 'now' : ''); ?>
-  <div class="s <?= $cls ?>"><i><?= $st > $n ? '✓' : $n ?></i><?= e($s['name']) ?><small><?= $st > $n && isset($done[$n]) ? e(date('d.m', strtotime($done[$n]))) : ($st === $n ? ($act ? 'у вас' : 'сейчас') : '') ?></small></div>
-<?php endforeach; ?>
-  <div class="s <?= $st === 8 ? 'done' : '' ?>"><i><?= $st === 8 ? '✓' : '★' ?></i>Завершено<small><?= $st === 8 && isset($done[7]) ? e(date('d.m', strtotime($done[7]))) : '' ?></small></div>
+<div class="tl-bar" aria-label="Ход работы: этап <?= $st ?> из 7">
+<?php foreach (WORK_STAGES as $n => $s): if ($n === 8) continue; ?><span class="<?= $st > $n ? 'd' : ($st === $n ? 'n' : '') ?>" title="<?= e($s['name']) ?>"></span><?php endforeach; ?>
+  <b><?= $st === 8 ? 'Завершено ✓' : 'Этап ' . $st . ' из 7 · ' . e(WORK_STAGES[$st]['name']) ?></b>
 </div>
 
 <div class="wgrid">
@@ -339,8 +344,6 @@ if (isset($card)) {
     </div>
     <?php endif; ?>
 
-    <?php if ($log): ?><div class="card pad hist" style="max-height:none"><b>История</b>
-      <?php foreach ($log as $l): ?><div><small><?= e(date('d.m.Y H:i', strtotime($l['at']))) ?> · <?= e($l['user_name']) ?></small><?= nl2br(e($l['what'])) ?></div><?php endforeach; ?></div><?php endif; ?>
   </div>
 
   <div style="display:grid;gap:16px;align-content:start">
@@ -400,6 +403,28 @@ if (isset($card)) {
   <?php endif; ?>
 
   <?php if ($isAdmin && !$isNew): ?>
+    <?php if (!$isNew): ?>
+    <div class="card pad tl">
+      <h3>История заявки</h3>
+      <ol>
+      <?php foreach (WORK_STAGES as $n => $s): if ($n === 8) continue;
+        $cls = $st > $n ? 'd' : ($st === $n ? 'n' : 'f'); $ev = $events[$n] ?? []; ?>
+        <li class="<?= $cls ?>" style="--c:<?= e($s['color']) ?>">
+          <i><?= $cls === 'd' ? '✓' : $n ?></i>
+          <div>
+            <b><?= e($s['name']) ?></b>
+            <?php if ($cls === 'd'): ?><small><?= isset($done[$n]) ? e(date('d.m.Y H:i', strtotime($done[$n]))) . ($doneBy[$n] ? ' · ' . e($doneBy[$n]) : '') : 'выполнено' ?></small>
+            <?php elseif ($cls === 'n'): ?><small class="now"><?= $act ? 'сейчас у вас' : 'сейчас здесь' ?> · <?= stage_days($card['stage_since'] ?? null) ?: 'с сегодня' ?><?= stage_days($card['stage_since'] ?? null) ? ' дн.' : '' ?></small>
+            <?php else: ?><small><?= $n === 7 ? 'выдаёт администратор' : 'впереди' ?></small><?php endif; ?>
+            <?php foreach ($ev as $l): ?><p><?= nl2br(e($l['what'])) ?><span><?= e(date('d.m H:i', strtotime($l['at']))) ?> · <?= e($l['user_name']) ?></span></p><?php endforeach; ?>
+          </div>
+        </li>
+      <?php endforeach; ?>
+        <li class="<?= $st === 8 ? 'd' : 'f' ?>" style="--c:#34C759"><i><?= $st === 8 ? '✓' : '★' ?></i><div><b>Сертификат у клиента</b><small><?= $st === 8 ? (isset($done[7]) ? e(date('d.m.Y', strtotime($done[7]))) . ($doneBy[7] ? ' · выдал(а) ' . e($doneBy[7]) : '') : 'завершено') : 'финиш' ?></small>
+          <?php foreach ($events[8] ?? [] as $l): ?><p><?= nl2br(e($l['what'])) ?><span><?= e(date('d.m H:i', strtotime($l['at']))) ?> · <?= e($l['user_name']) ?></span></p><?php endforeach; ?></div></li>
+      </ol>
+    </div>
+    <?php endif; ?>
     <details class="card pad"><summary style="cursor:pointer;font-weight:700">Исправить данные (администратор)</summary>
       <form method="post" style="margin-top:14px;display:grid;gap:12px" autocomplete="off">
         <?= csrf_field() ?><input type="hidden" name="id" value="<?= $wid ?>"><input type="hidden" name="action" value="edit_all">

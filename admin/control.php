@@ -132,6 +132,13 @@ if (($_GET['export'] ?? '') === 'csv') {
     exit;
 }
 
+// конвейер: сколько заявок сейчас на каждом этапе и сколько из них застряли
+$flow = array_fill(1, 7, ['n' => 0, 'stuck' => 0]);
+foreach (q('SELECT stage, stage_since, due_date FROM works WHERE stage BETWEEN 1 AND 7')->fetchAll() as $fw) {
+    $fs = (int)$fw['stage']; $flow[$fs]['n']++;
+    if (stage_days($fw['stage_since']) >= 7 || ($fw['due_date'] && $fw['due_date'] < $today)) $flow[$fs]['stuck']++;
+}
+$flowTotal = array_sum(array_column($flow, 'n'));
 admin_header('Сводка и аналитика', 'control', $user);
 $pct = fn($a, $b) => $b ? round($a * 100 / $b) : 0;
 ?>
@@ -140,6 +147,18 @@ $pct = fn($a, $b) => $b ? round($a * 100 / $b) : 0;
   <div><h1>Сводка и аналитика</h1><div class="sub">Заявки, направления, протоколы и сертификаты вместе · <?= e(ru_d($from)) ?> — <?= e(ru_d($to)) ?></div></div>
   <div class="act"><a class="btn" href="javascript:print()">Печать отчёта</a><a class="btn pr" href="<?= e($link(['export' => 'csv'])) ?>">Отчёт в Excel ↓</a></div>
 </div>
+
+<?php if ($flowTotal): ?>
+<div class="cv" aria-label="Где сейчас заявки">
+  <div class="cv-h"><b>Конвейер</b><span>сейчас в работе: <?= $flowTotal ?> · <i class="cv-dot"></i> застряли — ждут 7+ дней или просрочены</span></div>
+  <div class="cv-bar"><?php foreach ($flow as $n => $f): if (!$f['n']) continue; ?><span style="flex:<?= $f['n'] ?>;background:<?= e(WORK_STAGES[$n]['color']) ?>" title="<?= e(WORK_STAGES[$n]['name']) ?>: <?= $f['n'] ?>"></span><?php endforeach; ?></div>
+  <div class="cv-st">
+  <?php foreach ($flow as $n => $f): $href = $n === 5 ? '/admin/certs.php?t=prep' : ($n === 6 ? '/admin/certs.php?t=print' : ($n === 7 ? '/admin/certs.php?t=ready' : '/admin/works.php?v=s' . $n)); ?>
+    <a href="<?= e($href) ?>" class="<?= $f['stuck'] ? 'stuck' : '' ?>" style="--c:<?= e(WORK_STAGES[$n]['color']) ?>"><small><?= $n ?>. <?= e(WORK_STAGES[$n]['name']) ?></small><b><?= $f['n'] ?></b><?php if ($f['stuck']): ?><em><?= $f['stuck'] ?> застрял<?= $f['stuck'] === 1 ? 'а' : 'и' ?></em><?php endif; ?></a>
+  <?php endforeach; ?>
+  </div>
+</div>
+<?php endif; ?>
 
 <form class="tools ctl" method="get">
   <div class="seg"><?php foreach ($presets as $k => [$l]): ?><a href="<?= e($base . '?' . http_build_query(array_filter(['pr' => $k, 'exe' => $exe, 'q' => $qs]))) ?>" class="<?= $pr === $k ? 'on' : '' ?>"><?= e($l) ?></a><?php endforeach; ?></div>

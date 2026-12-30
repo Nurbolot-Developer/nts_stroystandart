@@ -312,3 +312,62 @@ function journal_js(string $checkUrl, int $id, int $year): string
     inp.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(run,350)});if(inp.value)run();
   });})();</script>';
 }
+
+/**
+ * «Мои дела»: заявки, которые сейчас ждут именно этого человека.
+ * Сотрудник — его этапы; администратор — его этапы, этапы без ответственного и выдача (7).
+ * Сначала просроченные, потом те, что дольше ждут.
+ */
+function my_task_stages(array $u): array
+{
+    $mine = array_values(array_filter(user_stages($u), fn($s) => $s >= 1 && $s <= 7 && ($s !== 7 || !is_staff($u))));
+    if (is_staff($u)) return $mine;
+    $taken = [];
+    foreach (q("SELECT stages FROM users WHERE role = 'staff'")->fetchAll(PDO::FETCH_COLUMN) as $s)
+        foreach (array_map('intval', explode(',', (string)$s)) as $n) $taken[$n] = true;
+    for ($n = 1; $n <= 7; $n++) if (empty($taken[$n]) || $n === 7) $mine[] = $n;
+    $mine = array_values(array_unique($mine));
+    sort($mine);
+    return $mine;
+}
+
+function my_tasks(array $u, int $limit = 0): array
+{
+    $st = my_task_stages($u);
+    if (!$st) return [];
+    $rows = q('SELECT * FROM works WHERE stage IN (' . implode(',', $st) . ')')->fetchAll();
+    $today = date('Y-m-d');
+    foreach ($rows as &$w) {
+        $w['_wait'] = stage_days($w['stage_since']);
+        $w['_late'] = $w['due_date'] && $w['due_date'] < $today;
+        $w['_soon'] = !$w['_late'] && $w['due_date'] && $w['due_date'] <= date('Y-m-d', strtotime('+3 days'));
+    }
+    unset($w);
+    usort($rows, fn($a, $b) => [$b['_late'], $b['_soon'], $b['_wait'], (int)$a['id']] <=> [$a['_late'], $a['_soon'], $a['_wait'], (int)$b['id']]);
+    return $limit ? array_slice($rows, 0, $limit) : $rows;
+}
+
+/** Одна строка дела: этап, кто/что, сколько ждёт, кнопка следующего шага. */
+function task_row(array $w, array $u, string $return): string
+{
+    $st = (int)$w['stage']; $s = WORK_STAGES[$st];
+    $title = trim(($w['cert_no'] && $st >= 6 ? $w['cert_no'] : ($w['app_no'] ? 'Заявка № ' . $w['app_no'] : 'Новая заявка с сайта')));
+    $meta = [];
+    $meta[] = $w['company'] ?: '—';
+    if ($w['product']) $meta[] = mb_strimwidth((string)$w['product'], 0, 60, '…');
+    $flag = $w['_late'] ? '<span class="td-flag late">просрочено · срок ' . e(ru_d($w['due_date'])) . '</span>'
+        : ($w['_soon'] ? '<span class="td-flag soon">срок ' . e(ru_d($w['due_date'])) . '</span>' : '');
+    $wait = $w['_wait'] === 0 ? 'пришло сегодня' : 'ждёт ' . $w['_wait'] . ' дн.';
+    $card = '/admin/works.php?id=' . (int)$w['id'];
+    if ($st === 6 && can_act($u, 6)) {
+        $btn = '<form method="post" action="/admin/works.php">' . csrf_field() . '<input type="hidden" name="id" value="' . (int)$w['id'] . '"><input type="hidden" name="action" value="advance"><input type="hidden" name="return" value="' . e($return) . '"><button class="btn pr" type="submit">Распечатан ✓</button></form>';
+    } else {
+        $href = $st === 5 ? '/admin/certs.php?t=prep' : ($st === 7 ? '/admin/certs.php?t=ready' : $card);
+        $btn = '<a class="btn pr" href="' . e($href) . '">' . e($s['done']) . ' →</a>';
+    }
+    return '<div class="td-row' . ($w['_late'] ? ' is-late' : '') . '" style="--c:' . e($s['color']) . '">'
+        . '<span class="td-st">' . e($s['name']) . '</span>'
+        . '<a class="td-main" href="' . e($card) . '"><b>' . e($title) . '</b><small>' . e(implode(' · ', $meta)) . '</small></a>'
+        . '<span class="td-when">' . $flag . '<small>' . e($wait) . '</small></span>'
+        . '<span class="td-act">' . $btn . '</span></div>';
+}

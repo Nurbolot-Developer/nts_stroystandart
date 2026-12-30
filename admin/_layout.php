@@ -16,7 +16,9 @@ function admin_header(string $title, string $active, array $user): void
     $mineCert = array_values(array_intersect($myStages, [5, 6]));
     if (!is_staff($user)) $mineCert[] = 7;   // выдача — администратор
     $badges['certs'] = $mineCert ? (int)q('SELECT COUNT(*) FROM works WHERE stage IN (' . implode(',', $mineCert) . ')')->fetchColumn() : 0;
+    $badges['today'] = count(my_tasks($user));
     $nav = [
+        'today'     => ['/admin/today.php', 'Мои дела', '<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>'],
         'dash'      => ['/admin/', 'Обзор', '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>'],
         'requests'  => ['/admin/requests.php', 'Онлайн-заявки', '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 14h6"/>'],
         'control'   => ['/admin/control.php', 'Сводка и аналитика', '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'],
@@ -38,7 +40,7 @@ function admin_header(string $title, string $active, array $user): void
         'users'     => ['/admin/users.php', 'Пользователи', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'],
     ];
     $staff = is_staff($user);
-    if ($staff) $nav = array_intersect_key($nav, ['control' => 1, 'works' => 1, 'samples' => 1, 'protocols' => 1, 'certs' => 1, 'eo' => 1, 'notices' => 1]);
+    if ($staff) $nav = array_intersect_key($nav, ['today' => 1, 'control' => 1, 'works' => 1, 'samples' => 1, 'protocols' => 1, 'certs' => 1, 'eo' => 1, 'notices' => 1]);
     $v = @filemtime(__DIR__ . '/assets/admin.css') ?: 1;
     ?><!DOCTYPE html>
 <html lang="ru">
@@ -52,10 +54,11 @@ function admin_header(string $title, string $active, array $user): void
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/admin/assets/admin.css?v=<?= $v ?>">
+<script>/* тема: авто (как в системе) / светлая / тёмная */(function(){var t;try{t=localStorage.getItem("nts-theme")}catch(e){}var m=matchMedia("(prefers-color-scheme: dark)"),d=document.documentElement;function a(){var k=t==="dark"||(t!=="light"&&m.matches);d.classList.toggle("dark",k);var c=document.querySelector('meta[name=theme-color]');if(c)c.content=k?"#000000":"#F2F2F7"}a();m.addEventListener&&m.addEventListener("change",a);window.ntsTheme=function(v){t=v;try{v==="auto"?localStorage.removeItem("nts-theme"):localStorage.setItem("nts-theme",v)}catch(e){}a();document.querySelectorAll(".themesw button").forEach(function(b){b.classList.toggle("on",b.value===(t||"auto"))})};window.ntsThemeNow=function(){return t||"auto"}})()</script>
 </head>
 <body>
 <aside class="side">
-  <a class="logo" href="<?= $staff ? '/admin/works.php' : '/admin/' ?>">
+  <a class="logo" href="<?= $staff ? '/admin/today.php' : '/admin/' ?>">
     <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 89 24 50 44 11 24z" fill="#FFDDBE"/><path d="m38 22 8 7 15-13" fill="none" stroke="#1F2932" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#F47B20"><path d="M11 28 49 48v10L11 38zM11 41 49 61v10L11 51zM11 54 49 74v10L11 64zM11 67 49 87v10L11 77z"/></g><g fill="#fff"><path d="M51 48 89 28v10L51 58zM51 61 89 41v10L51 71zM51 74 89 54v10L51 84zM51 87 89 67v10L51 97z"/></g></svg>
     <span><small><?= $staff ? 'ЛИЧНЫЙ КАБИНЕТ' : 'АДМИН-ПАНЕЛЬ' ?></small><b>СТРОЙСТАНДАРТ</b></span>
   </a>
@@ -70,6 +73,8 @@ function admin_header(string $title, string $active, array $user): void
     <?php endforeach; ?>
   </nav>
   <div class="me">
+    <div class="themesw" role="group" aria-label="Тема оформления"><button type="button" value="auto" onclick="ntsTheme('auto')" title="Как в системе: днём светлая, вечером тёмная">Авто</button><button type="button" value="light" onclick="ntsTheme('light')">☀︎</button><button type="button" value="dark" onclick="ntsTheme('dark')">☾</button></div>
+    <script>document.querySelectorAll('.themesw button').forEach(function(b){b.classList.toggle('on',b.value===ntsThemeNow())})</script>
     <a href="/" target="_blank" class="site">Открыть сайт ↗</a>
     <div><b><?= e($user['name'] ?: $user['login']) ?></b><a href="/admin/logout.php">Выйти</a></div>
   </div>

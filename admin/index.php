@@ -24,6 +24,7 @@ $certWarn = q("SELECT title, number, valid_until FROM certificates WHERE publish
 $counts = [];
 foreach (['services', 'news', 'team', 'documents'] as $t) $counts[$t] = (int)q("SELECT COUNT(*) FROM $t")->fetchColumn();
 
+$tasks = my_tasks($user);
 admin_header('Обзор', 'dash', $user);
 ?>
 <div class="ph">
@@ -37,6 +38,12 @@ admin_header('Обзор', 'dash', $user);
     <a href="/admin/content.php?e=certificates" style="font-weight:600">Открыть</a>
   </div>
 <?php endforeach; ?>
+<div class="card pad td-mini">
+  <div class="td-mini-h"><h2>Мои дела<?= $tasks ? ' · ' . count($tasks) : '' ?></h2><a href="/admin/today.php">Все дела →</a></div>
+  <?php if (!$tasks): ?><p class="mut" style="margin:6px 0 0">Всё сделано — новых дел нет.</p>
+  <?php else: ?><div class="td-list"><?php foreach (array_slice($tasks, 0, 5) as $w) echo task_row($w, $user, '/admin/'); ?></div><?php endif; ?>
+</div>
+
 <div class="kpi">
   <div><b><?= $today ?></b><span>заявок сегодня</span></div>
   <div><b><?= $month ?></b><span>заявок в этом месяце</span></div>

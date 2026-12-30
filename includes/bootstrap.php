@@ -244,7 +244,7 @@ function require_admin(bool $staffOk = false): array
         exit;
     }
     if (!$staffOk && is_staff($u)) {
-        header('Location: /admin/works.php');
+        header('Location: /admin/today.php');
         exit;
     }
     header('Cache-Control: no-store');

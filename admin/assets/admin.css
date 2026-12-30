@@ -652,3 +652,205 @@ body.login{background:radial-gradient(1200px 600px at 20% 0%,#FFE6D2 0%,transpar
 .cf-one .btn{white-space:normal;text-align:center;max-width:220px;line-height:1.25}
 @media (max-width:1000px){.cf-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-flow a::after{display:none}}
 @media (max-width:800px){.journal.cf-tbl table{min-width:760px}.cf-form{min-width:240px}}
+
+/* ---------- Мои дела (admin/today.php и блок на «Обзоре») ---------- */
+.td-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:0 0 18px}
+.td-hero .sub b{color:var(--ink)}
+.td-sum{display:flex;gap:8px}
+.td-sum span{background:#fff;border-radius:14px;padding:10px 16px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;line-height:1.2;box-shadow:var(--sh)}
+.td-sum b{font:700 24px/1.1 var(--fd);color:var(--ink)}
+.td-sum .late b{color:var(--ios-red)}.td-sum .soon b{color:var(--orange)}
+.td-inbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 16px}
+.td-inbox a{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:14px 16px;text-decoration:none;box-shadow:var(--sh);border-left:0}
+.td-inbox b{font:700 26px/1 var(--fd);color:var(--ios-blue);min-width:34px;text-align:center}
+.td-inbox span{display:flex;flex-direction:column;font-weight:600;line-height:1.3}
+.td-inbox small{color:var(--ios-blue);font-weight:500;font-size:13px}
+.td-seg{margin:0 0 12px}
+.td-list{display:grid;gap:8px}
+.td-row{display:grid;grid-template-columns:150px minmax(0,1fr) auto auto;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:12px 14px 12px 12px;box-shadow:var(--sh);position:relative}
+.td-row.is-late{box-shadow:inset 0 0 0 1.5px rgba(255,59,48,.45),var(--sh)}
+.td-st{justify-self:start;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:9px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.td-main{text-decoration:none;min-width:0;display:flex;flex-direction:column}
+.td-main b{font-weight:600;font-size:15px}
+.td-main small{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-main:hover b{color:var(--orange-d)}
+.td-when{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.td-flag{font-weight:600;font-size:12px;padding:2px 8px;border-radius:7px}
+.td-flag.late{background:#FFEBEA;color:#D70015}.td-flag.soon{background:#FFF1E4;color:#C2410C}
+.td-act form{margin:0}
+.td-act .btn{white-space:nowrap}
+.td-empty{text-align:center;padding:42px 20px}
+.td-empty h2{margin:10px 0 6px}
+.td-empty p{max-width:460px;margin:0 auto 16px}
+.td-ok{width:64px;height:64px;border-radius:50%;background:var(--ios-green);color:#fff;font-size:32px;display:grid;place-items:center;margin:0 auto}
+.td-foot{font-size:13px;margin:12px 4px 0}
+.td-mini{margin:0 0 16px}
+.td-mini-h{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}
+.td-mini-h a{color:var(--orange-d);font-weight:600;font-size:14px;text-decoration:none}
+.td-mini .td-row{box-shadow:none;background:var(--fill2)}
+.side nav a[href*="today.php"] svg{background:#FF9500}
+@media (max-width:800px){
+  .td-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}
+  .td-st{grid-column:1/-1;grid-row:1}
+  .td-main{grid-column:1/-1;grid-row:2}
+  .td-when{align-items:flex-start;grid-column:1;grid-row:3;min-width:0;white-space:normal}
+  .td-act{grid-column:2;grid-row:3;align-self:center}
+  .td-sum{width:100%}.td-sum span{flex:1}
+}
+
+/* ---------- Карточка заявки: полоса хода и «История заявки» ---------- */
+.tl-bar{display:flex;align-items:center;gap:4px;margin:0 0 16px;background:#fff;border-radius:14px;padding:12px 16px;box-shadow:var(--sh);flex-wrap:wrap}
+.tl-bar span{flex:1 1 30px;height:8px;border-radius:4px;background:var(--fill);max-width:90px}
+.tl-bar span.d{background:var(--ios-green)}
+.tl-bar span.n{background:var(--orange);animation:tlp 1.6s ease-in-out infinite}
+.tl-bar b{margin-left:12px;font-size:14px;font-weight:600}
+@keyframes tlp{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.tl-bar span.n{animation:none}}
+.tl h3{margin:0 0 14px}
+.tl ol{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;position:relative;padding:0 0 16px}
+.tl li:not(:last-child)::before{content:"";position:absolute;left:14px;top:30px;bottom:2px;width:2px;background:var(--fill);border-radius:1px}
+.tl li.d:not(:last-child)::before{background:var(--ios-green)}
+.tl li > i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--f);font-style:normal;background:var(--fill);color:var(--muted)}
+.tl li.d > i{background:var(--ios-green);color:#fff}
+.tl li.n > i{background:var(--orange);color:#fff;box-shadow:0 0 0 5px rgba(244,123,32,.18)}
+.tl li > div{padding-top:4px;min-width:0}
+.tl li b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.tl li.f b{color:var(--muted);font-weight:500}
+.tl li small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.tl li small.now{color:var(--orange-d);font-weight:600}
+.tl li.n{background:linear-gradient(90deg,rgba(244,123,32,.07),transparent 70%);margin:0 -12px;padding:10px 12px 16px;border-radius:12px}
+.tl li.n::before{left:26px!important;top:40px!important}
+.tl li p{margin:6px 0 0;padding:7px 10px;background:var(--fill2);border-radius:10px;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
+.tl li p span{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+
+/* ---------- Конвейер в «Сводке» ---------- */
+.cv{background:#fff;border-radius:18px;padding:16px 18px;margin:0 0 16px;box-shadow:var(--sh)}
+.cv-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.cv-h b{font:700 17px var(--fd)}
+.cv-h span{color:var(--muted);font-size:13px}
+.cv-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ios-red);vertical-align:1px}
+.cv-bar{display:flex;gap:3px;height:10px;border-radius:5px;overflow:hidden;margin:0 0 12px}
+.cv-st{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cv-st a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--fill2);text-decoration:none;border-top:3px solid var(--c);position:relative}
+.cv-st a:hover{background:var(--fill)}
+.cv-st small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-st b{font:700 24px/1.1 var(--fd)}
+.cv-st em{font-style:normal;font-size:11.5px;font-weight:600;color:#D70015}
+.cv-st a.stuck::after{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--ios-red)}
+@media (max-width:1100px){.cv-st{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:600px){.cv-st{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* переключатель темы в меню */
+.themesw{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;margin:0 0 10px}
+.themesw button{flex:1;border:0;background:transparent;font:500 12.5px var(--f);color:var(--muted);padding:5px 0;border-radius:7px;cursor:pointer}
+.themesw button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+@media (max-width:800px){.themesw{display:none}}
+
+/* ручные поправки тёмной темы (сюда — то, что скрипт не угадает) */
+html.dark .chain .ch a.on{background:#3A3A3C;color:#fff}
+html.dark .themesw button.on{background:#636366;color:#fff}
+
+/* ===== ТЁМНАЯ ТЕМА (собрано tools/dark-css.py — руками не править) ===== */
+html.dark{color-scheme:dark;
+  --light:#000; --ink:#F2F2F7; --muted:#98989F; --line:rgba(84,84,88,.55);
+  --fill:rgba(118,118,128,.26); --fill2:rgba(118,118,128,.16);
+  --peach:#3A2616; --orange-d:#FF9F45; --green:#30D158; --red:#FF453A;
+  --ios-green:#30D158; --ios-red:#FF453A; --ios-blue:#0A84FF; --ios-purple:#BF5AF2; --ios-teal:#40C8E0;
+  --sh:none; --slate:#1C1C1E; --slate2:#2C2C2E; --slate3:#3A3A3C; --sline:#38383A}
+html.dark body{background:#000}
+html.dark input,html.dark select,html.dark textarea{color:var(--ink)}
+html.dark ::placeholder{color:#6C6C70}
+html.dark img{opacity:.92}
+
+:where(html.dark) .flash{border:1px solid rgba(255,255,255,.12)}
+:where(html.dark) .err{border:1px solid #A3241E}
+:where(html.dark) .card{background:#1C1C1E}
+:where(html.dark) .tag.on{background:#1C432E}
+:where(html.dark) .quick a{background:#1C1C1E}
+:where(html.dark) .bars div{background:#CA671E}
+:where(html.dark) .login-card{background:#1C1C1E}
+:where(html.dark) .works td.due.y{color:#F5BF74}
+:where(html.dark) .duec.y{color:#FFBC34}
+:where(html.dark) .duec.y small{color:#FFBC34}
+:where(html.dark) table.mini td{border-bottom:1px solid rgba(255,255,255,.12)}
+:where(html.dark) .gdrop .galt{background:#1C2E4A}
+:where(html.dark) .gdrop .galt{color:#819EEE}
+:where(html.dark) .shelp code{background:#1C1C1E}
+:where(html.dark) .shelp kbd{background:#1C1C1E}
+:where(html.dark) .drop{background:#1C1C1E}
+:where(html.dark) .origbox.ok{border-color:rgba(255,255,255,.12)}
+:where(html.dark) .journal small.noorig{color:#F8965E}
+:where(html.dark) .side{background:rgba(44,44,46,0.86)}
+:where(html.dark) .side nav a.on em{background:#1C1C1E}
+:where(html.dark) .gsearch input:focus{background:#1C1C1E}
+:where(html.dark) .gdrop{background:rgba(28,28,30,0.92)}
+:where(html.dark) .flash{background:#1C432B}
+:where(html.dark) .flash{color:#4ED475}
+:where(html.dark) .err{background:#4D1C1E}
+:where(html.dark) fieldset{background:#1C1C1E}
+:where(html.dark) .kpi > div{background:#1C1C1E}
+:where(html.dark) .kpi .warn{background:linear-gradient(160deg,#53361E,#91501E)}
+:where(html.dark) .kpi .warn.bad{background:linear-gradient(160deg,#53361E,#91501E)}
+:where(html.dark) .kpi .warn b{color:#F69871}
+:where(html.dark) .tabs a.on{background:#1C1C1E}
+:where(html.dark) .ftabs a.on{background:#1C1C1E}
+:where(html.dark) .stagebar a.on{background:#1C1C1E}
+:where(html.dark) .stagebar a.mine{color:#EC7E59}
+:where(html.dark) .seg a.on{background:#1C1C1E}
+:where(html.dark) .jtabs a.on{background:#1C1C1E}
+:where(html.dark) .tools input:focus{background:#1C1C1E}
+:where(html.dark) .tools select:focus{background:#1C1C1E}
+:where(html.dark) .bigsearch input:focus{background:#1C1C1E}
+:where(html.dark) form.inl input:focus{background:#1C1C1E}
+:where(html.dark) .fld input:focus{background:#1C1C1E}
+:where(html.dark) .fld select:focus{background:#1C1C1E}
+:where(html.dark) .fld textarea:focus{background:#1C1C1E}
+:where(html.dark) .fld > label{color:#F2F2F7}
+:where(html.dark) .fld > .lbl{color:#F2F2F7}
+:where(html.dark) .fld input.bad{background:#431F1E!important}
+:where(html.dark) .check input[type=checkbox]::after{background:#1C1C1E}
+:where(html.dark) td input[type=checkbox]::after{background:#1C1C1E}
+:where(html.dark) .tbl{background:#1C1C1E}
+:where(html.dark) .pill{background:color-mix(in srgb,var(--c) 13%,#1C1C1E)}
+:where(html.dark) .pill{color:color-mix(in srgb,var(--c) 70%,#F2F2F7)}
+:where(html.dark) .chipn.p{color:#4ED475}
+:where(html.dark) .pager a{background:#1C1C1E}
+:where(html.dark) .nextnums{background:#1C1C1E}
+:where(html.dark) .takeno .btn{color:#EC7E59}
+:where(html.dark) .adddir{background:#402E1E}
+:where(html.dark) .steps{background:#1C1C1E}
+:where(html.dark) .steps .s i{background:#2C2C2E}
+:where(html.dark) .chain{background:#1C1C1E}
+:where(html.dark) .bigsearch input{background:#1C1C1E}
+:where(html.dark) .sres{background:#1C1C1E}
+:where(html.dark) .sres:hover{background:#1C1C1E}
+:where(html.dark) .origbox.wait{background:#402E1E}
+:where(html.dark) .origbox.ok{background:#2C2C2E}
+:where(html.dark) .note{color:#FFC314}
+:where(html.dark) body.login{background:radial-gradient(1200px 600px at 20% 0%,#91501E 0%,transparent 60%),radial-gradient(900px 500px at 100% 100%,#1C1C62 0%,transparent 55%),var(--light)}
+@media (max-width:800px){:where(html.dark) .side{background:#2C2C2E}}
+@media (max-width:800px){:where(html.dark) .side nav{background:rgba(28,28,30,0.92)}}
+:where(html.dark) .cf-flow a{background:#1C1C1E}
+:where(html.dark) .cf-form input{background:var(--fill2,#2C2C2E)}
+:where(html.dark) .cf-year{background:var(--fill2,#2C2C2E)}
+:where(html.dark) .cf-form input:focus{background:#1C1C1E}
+:where(html.dark) .cf-year:focus{background:#1C1C1E}
+:where(html.dark) .cf-wait{background:var(--fill,#2C2C2E)}
+:where(html.dark) .cf-wait.late{background:#531F1E}
+:where(html.dark) .cf-wait.late{color:#FF707E}
+:where(html.dark) .cf-ok{color:#6ED988}
+:where(html.dark) .cf-warn{color:#FF8B63}
+:where(html.dark) .td-sum span{background:#1C1C1E}
+:where(html.dark) .td-inbox a{background:#1C1C1E}
+:where(html.dark) .td-row{background:#1C1C1E}
+:where(html.dark) .td-flag.late{background:#531F1E}
+:where(html.dark) .td-flag.late{color:#FF707E}
+:where(html.dark) .td-flag.soon{background:#623E1E}
+:where(html.dark) .td-flag.soon{color:#F69871}
+:where(html.dark) .tl-bar{background:#1C1C1E}
+:where(html.dark) .cv{background:#1C1C1E}
+:where(html.dark) .cv-st em{color:#FF707E}
+:where(html.dark) .themesw button.on{background:#1C1C1E}
+/* ===== конец тёмной темы ===== */
