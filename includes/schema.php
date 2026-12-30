@@ -4,7 +4,7 @@
  */
 declare(strict_types=1);
 
-const SCHEMA_VERSION = 13;
+const SCHEMA_VERSION = 14;
 
 const SETTINGS_DEFAULTS = [
     'phone'          => '+996 556 606 072',
@@ -71,10 +71,17 @@ function table_defs(): array
             'docs' => 'text?', 'form' => 'str?:120', 'ext' => 'str?:80',
             'sort' => 'int', 'published' => 'int', 'updated_at' => 'dt',
         ],
+        'clients' => [
+            'id' => 'pk', 'email' => 'str:160', 'pass_hash' => 'str:255', 'name' => 'str?:160', 'company' => 'str?:250',
+            'phone' => 'str?:40', 'email_ok_at' => 'dt', 'created_at' => 'dt', 'last_login' => 'dt', 'status' => 'str?:10',
+        ],
+        'client_notices' => [
+            'id' => 'pk', 'client_id' => 'int', 'work_id' => 'int', 'text' => 'text?', 'created_at' => 'dt', 'read_at' => 'dt',
+        ],
         'cert_requests' => [
             'id' => 'pk', 'created_at' => 'dt', 'updated_at' => 'dt', 'token' => 'str:64', 'status' => 'str:20',
             'org_name' => 'str:250', 'inn' => 'str:40', 'phone' => 'str:40', 'email' => 'str?:160', 'product' => 'text?',
-            'data' => 'text', 'files' => 'text?', 'assignee' => 'str?:80', 'amount' => 'money?', 'comment' => 'text?', 'ip' => 'str?:45',
+            'data' => 'text', 'files' => 'text?', 'assignee' => 'str?:80', 'amount' => 'money?', 'comment' => 'text?', 'ip' => 'str?:45', 'client_id' => 'int',
         ],
         'samples' => [
             'id' => 'pk', 'year' => 'int', 'rec_no' => 'str?:20', 'rec_key' => 'str?:40', 'rec_date' => 'date', 'product' => 'text?',
@@ -153,7 +160,7 @@ function create_tables(PDO $pdo): void
     }
     $idx = [
         ['requests', 'idx_req_status', 'status'], ['requests', 'idx_req_ip', 'ip, created_at'],
-        ['services', 'idx_srv_slug', 'slug'], ['scope', 'idx_scope_sort', 'sort, id'], ['cert_requests', 'idx_cert_token', 'token'], ['cert_requests', 'idx_cert_status', 'status'], ['scope', 'idx_scope_body', 'body'], ['news', 'idx_news_slug', 'slug'], ['users', 'idx_users_login', 'login'], ['users', 'idx_users_email', 'email'], ['samples', 'idx_samples_year', 'year, rec_date'], ['works', 'idx_works_stage', 'stage'], ['works', 'idx_works_year', 'year, app_date'], ['work_log', 'idx_wlog_work', 'work_id'], ['protocols', 'idx_prot_sample', 'sample_id'], ['protocols', 'idx_prot_work', 'work_id'], ['samples', 'idx_samples_work', 'work_id'], ['notices', 'idx_notices_user', 'user_id, read_at'], ['eo', 'idx_eo_cert', 'cert_key'], ['works', 'idx_works_track', 'track_token'], ['eo', 'idx_eo_year', 'year, eo_date'], ['sample_log', 'idx_slog_sample', 'sample_id'],
+        ['services', 'idx_srv_slug', 'slug'], ['scope', 'idx_scope_sort', 'sort, id'], ['cert_requests', 'idx_cert_token', 'token'], ['cert_requests', 'idx_cert_status', 'status'], ['scope', 'idx_scope_body', 'body'], ['news', 'idx_news_slug', 'slug'], ['users', 'idx_users_login', 'login'], ['users', 'idx_users_email', 'email'], ['clients', 'idx_clients_email', 'email'], ['client_notices', 'idx_cnot_client', 'client_id, read_at'], ['cert_requests', 'idx_creq_client', 'client_id'], ['samples', 'idx_samples_year', 'year, rec_date'], ['works', 'idx_works_stage', 'stage'], ['works', 'idx_works_year', 'year, app_date'], ['work_log', 'idx_wlog_work', 'work_id'], ['protocols', 'idx_prot_sample', 'sample_id'], ['protocols', 'idx_prot_work', 'work_id'], ['samples', 'idx_samples_work', 'work_id'], ['notices', 'idx_notices_user', 'user_id, read_at'], ['eo', 'idx_eo_cert', 'cert_key'], ['works', 'idx_works_track', 'track_token'], ['eo', 'idx_eo_year', 'year, eo_date'], ['sample_log', 'idx_slog_sample', 'sample_id'],
     ];
     foreach ($idx as [$t, $n, $c]) {
         try {
@@ -183,6 +190,7 @@ function create_tables(PDO $pdo): void
         ['works', 'eta_date', 'DATE NULL', 'TEXT NULL'],
         ['works', 'eta_by', 'VARCHAR(120) NULL', 'TEXT NULL'],
         ['works', 'issue_plan', 'DATE NULL', 'TEXT NULL'],
+        ['cert_requests', 'client_id', 'INT NULL', 'INTEGER NULL'],
         ['users', 'email', 'VARCHAR(160) NULL', 'TEXT NULL'],
         ['users', 'phone', 'VARCHAR(40) NULL', 'TEXT NULL'],
         ['users', 'position', 'VARCHAR(160) NULL', 'TEXT NULL'],

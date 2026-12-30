@@ -22,7 +22,7 @@ for t in works samples protocols eo; do
 done
 echo "4) Страницы"; fail=0
 for p in / /accreditation.php /certification.php /instrukciya.php /status.php /news.php \
-         /admin/ /admin/control.php /admin/works.php /admin/samples.php /admin/protocols.php /admin/today.php /admin/profile.php /admin/forgot.php /admin/certs.php /admin/certs.php?t=print /admin/certs.php?t=ready /admin/certs.php?t=issued /admin/eo.php \
+         /admin/ /admin/control.php /admin/works.php /admin/samples.php /admin/protocols.php /admin/today.php /admin/profile.php /admin/forgot.php /kabinet/vhod.php /kabinet/registraciya.php /kabinet/parol.php /admin/certs.php /admin/certs.php?t=print /admin/certs.php?t=ready /admin/certs.php?t=issued /admin/eo.php \
          "/admin/search.php?q=1" /admin/notices.php /admin/requests.php /admin/users.php /admin/settings.php /admin/journal-import.php; do
   code=$(curl -s -b "$CJ" -o /dev/null -w '%{http_code}' "$B$p"); [[ "$code" == 200 ]] || fail=1
   printf '   %-28s %s\n' "$p" "$code"

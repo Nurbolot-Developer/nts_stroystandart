@@ -7,6 +7,8 @@ require __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/layout.php';
 require __DIR__ . '/includes/front.php';
 require __DIR__ . '/includes/certification.php';
+require __DIR__ . '/includes/client.php';
+$cl = current_client();
 
 $F = cert_fields();
 
@@ -45,6 +47,17 @@ foreach ($FO as $k => $f) $val[$k] = trim(str_replace("\r", '', (string)($_POST[
 $errors = [];
 foreach ($F as $k => $f) $val[$k] = trim(str_replace("\r", '', (string)($_POST[$k] ?? '')));
 if (!$_POST) { $val['basis'] = 'Устава'; $val['head_position'] = 'Директор'; $val['country'] = 'Кыргызская Республика'; $val['production'] = 'serial'; }
+// клиент из личного кабинета: данные заявителя — из его прошлой заявки или профиля
+if (!$_POST && $cl) {
+    $last = q('SELECT data FROM cert_requests WHERE client_id = ? ORDER BY id DESC LIMIT 1', [(int)$cl['id']])->fetchColumn();
+    $prev = $last ? (json_decode((string)$last, true) ?: []) : [];
+    $keep = ['org_name', 'inn', 'okpo', 'reg_doc', 'legal_address', 'actual_address', 'phone', 'email', 'fax', 'head_position', 'head_name', 'head_in_person', 'basis', 'bank', 'bik', 'account', 'gns'];
+    foreach ($keep as $k) if (isset($F[$k]) && !empty($prev[$k]) && ($prev['mode'] ?? '') === 'online') $val[$k] = (string)$prev[$k];
+    $val['org_name'] = $val['org_name'] ?: (string)$cl['company'];
+    $val['phone'] = $val['phone'] ?: (string)$cl['phone'];
+    $val['email'] = $val['email'] ?: (string)$cl['email'];
+    $val['fo_org'] = (string)$cl['company']; $val['fo_contact'] = (string)$cl['name']; $val['fo_phone'] = (string)$cl['phone']; $val['fo_email'] = (string)$cl['email'];
+}
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!empty($_POST['website'])) redirect('/certification.php'); // ловушка для ботов
@@ -99,6 +112,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         q("INSERT INTO cert_requests (created_at, updated_at, token, status, org_name, inn, phone, email, product, data, files, ip) VALUES (?,?,?,'new',?,?,?,?,?,?,?,?)",
             [$t, $t, $token, $data['org_name'], preg_replace('/\s/', '', (string)($data['inn'] ?? '')), $data['phone'], $data['email'], $data['product'], json_encode($data, JSON_UNESCAPED_UNICODE), '[]', $ip]);
         $id = (int)db()->lastInsertId();
+        if ($cl) q('UPDATE cert_requests SET client_id = ? WHERE id = ?', [(int)$cl['id'], $id]);
 
         $saved = [];
         if ($up) {
@@ -173,7 +187,7 @@ function cfield(string $k, array $f, array $val, array $errors): void
         <h2>Заявка отправлена</h2>
         <p class="cnote" style="margin-top:0">Приложено файлов: <?= count(json_decode((string)$done['files'], true) ?: []) ?>. Мы проверим заявку и свяжемся с вами по телефону или почте, которые вы указали.</p>
         <p class="cnote">Если вы загрузили файл Word без подписи, подписанный оригинал с печатью нужно будет передать нам: привезти по адресу <?= e(setting('address')) ?> вместе с образцами.</p>
-        <div class="cbtns"><a class="btn btn-o" href="/status.php?t=<?= e($done['token']) ?>">Следить за заявкой →</a><a class="btn btn-l" href="/instrukciya.php#docs">Какие документы нужны</a></div>
+        <div class="cbtns"><a class="btn btn-o" href="<?= $cl ? '/kabinet/' : '/status.php?t=' . e($done['token']) ?>"><?= $cl ? 'Открыть личный кабинет →' : 'Следить за заявкой →' ?></a><a class="btn btn-l" href="/instrukciya.php#docs">Какие документы нужны</a></div>
       </div>
       <aside class="csteps">
         <h3>Что дальше</h3>
@@ -201,7 +215,7 @@ function cfield(string $k, array $f, array $val, array $errors): void
           </a>
         </div>
         <p class="cnote">Сохраните эту страницу в закладках: документы можно скачать снова в течение 90 дней. Если заметите ошибку, исправьте её прямо в Word перед печатью.</p>
-        <div class="cbtns"><a class="btn btn-o" href="/status.php?t=<?= e($done['token']) ?>">Следить за заявкой →</a><a class="btn btn-l" href="/instrukciya.php">Как заполнить и что принести</a></div>
+        <div class="cbtns"><a class="btn btn-o" href="<?= $cl ? '/kabinet/' : '/status.php?t=' . e($done['token']) ?>"><?= $cl ? 'Открыть личный кабинет →' : 'Следить за заявкой →' ?></a><a class="btn btn-l" href="/instrukciya.php">Как заполнить и что принести</a></div>
       </div>
       <aside class="csteps">
         <h3>Что дальше</h3>
@@ -219,6 +233,8 @@ function cfield(string $k, array $f, array $val, array $errors): void
   <section class="light">
     <div class="wrap cwrap">
       <div class="cleft">
+        <?php if ($cl): ?><div class="kab-hint">Вы вошли в личный кабинет как <b><?= e($cl['company'] ?: $cl['email']) ?></b> — данные заявителя подставлены, заявка появится в <a href="/kabinet/">кабинете</a>.</div>
+        <?php else: ?><div class="kab-hint">Есть личный кабинет? <a href="/kabinet/vhod.php?next=%2Fcertification.php">Войдите</a> — данные компании подставятся сами, а за заявкой можно следить в одном месте. Нет кабинета? <a href="/kabinet/registraciya.php?next=%2Fcertification.php">Создайте за минуту</a>.</div><?php endif; ?>
         <nav class="ctabs" aria-label="Способ подачи заявки">
           <a href="/certification.php" class="<?= $mode === 'online' ? 'on' : '' ?>"><b>Заполнить онлайн</b><span>Сайт сам подготовит заявку и договор</span></a>
           <a href="/certification.php?mode=file" class="<?= $mode === 'file' ? 'on' : '' ?>"><b>Отправить готовую заявку</b><span>Заполненный бланк Word, PDF или скан</span></a>

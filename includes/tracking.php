@@ -61,7 +61,6 @@ function client_notify(array $w, int $stage): void
 {
     $email = trim((string)($w['email'] ?? ''));
     if ($email === '' && !empty($w['cert_request_id'])) $email = (string)q('SELECT email FROM cert_requests WHERE id = ?', [$w['cert_request_id']])->fetchColumn();
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return;
     $msg = [
         2 => ['зарегистрирована', 'ваша заявка зарегистрирована под № ' . $w['app_no'] . '. Следующий шаг — передать образцы продукции и подписанные документы.'],
         5 => ['протокол готов', 'испытания завершены, протокол испытаний оформлен. Оформляем сертификат соответствия.'],
@@ -69,6 +68,8 @@ function client_notify(array $w, int $stage): void
         8 => ['сертификат выдан', 'сертификат выдан. Спасибо, что выбрали НТЦ «Стройстандарт»!'],
     ][$stage] ?? null;
     if (!$msg) return;
+    client_notice($w, 'Заявка' . ($w['app_no'] ? ' № ' . $w['app_no'] : '') . ': ' . $msg[1]);   // колокольчик в личном кабинете
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return;
     $host = preg_replace('/^www\./', '', $_SERVER['HTTP_HOST'] ?? 'nts-stroystandart.kg');
     $no = $w['app_no'] ? ' № ' . $w['app_no'] : '';
     $text = "Здравствуйте!\n\nПо заявке$no" . ($w['product'] ? ' (' . mb_strimwidth((string)$w['product'], 0, 80, '…') . ')' : '') . " {$msg[1]}\n\n"
@@ -78,3 +79,5 @@ function client_notify(array $w, int $stage): void
     @mail($email, $subject, $text, "From: $from\r\nContent-Type: text/plain; charset=UTF-8\r\n");
     work_log((int)$w['id'], 'сайт', 'Клиенту отправлено письмо: ' . $email);
 }
+
+require_once __DIR__ . '/client.php';   // личный кабинет клиента (уведомления)

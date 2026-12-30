@@ -7,6 +7,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../includes/bootstrap.php';
 require __DIR__ . '/_layout.php';
+require_once __DIR__ . '/../includes/tracking.php';
 $user = require_admin(true);
 $isAdmin = !is_staff($user);
 $base = '/admin/certs.php';
@@ -21,6 +22,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $d = parse_ru_date((string)($_POST['issue_plan'] ?? '')) ?: null;
         q('UPDATE works SET issue_plan = ?, updated_at = ? WHERE id = ?', [$d, now(), $id]);
         work_log($id, (string)($user['name'] ?: $user['login']), $d ? 'Назначена дата выдачи сертификата: ' . ru_d($d) : 'Снята дата выдачи сертификата');
+        if ($d) {   // клиенту: колокольчик в кабинете и письмо
+            $txt = 'Сертификат' . ($w['cert_no'] ? ' № ' . $w['cert_no'] : '') . ' по заявке' . ($w['app_no'] ? ' № ' . $w['app_no'] : '') . ' можно забрать ' . ru_d($d) . '. Адрес: ' . setting('address') . '.';
+            client_notice($w, $txt);
+            $to = trim((string)$w['email']) ?: (string)q('SELECT email FROM cert_requests WHERE id = ?', [(int)$w['cert_request_id']])->fetchColumn();
+            if ($to) staff_mail($to, 'Дата выдачи сертификата', "Здравствуйте!\n\n$txt\n\nСледить за заявкой: " . track_url($w) . "\nТелефон: " . setting('phone'));
+        }
         flash($d ? 'Дата выдачи: ' . ru_d($d) : 'Дата выдачи снята');
     }
     $ret = (string)($_POST['return'] ?? '');

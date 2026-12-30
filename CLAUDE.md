@@ -22,6 +22,9 @@
   `staff.php` (сотрудники: отделы, филиалы, регистрация по почте, письма, подписанные ссылки).
 - Вход сотрудников: `admin/register.php` (регистрация → подтверждение почты → администратор открывает доступ в «Пользователях»),
   `admin/forgot.php` (новый пароль по ссылке), `admin/profile.php` (мой профиль). `users.status`: pending / blocked / пусто = работает.
+- Личный кабинет клиента: `kabinet/` (`vhod.php`, `registraciya.php`, `parol.php`, `index.php` — мои заявки и сертификаты,
+  `uvedomleniya.php`, `profil.php`), логика — `includes/client.php` (таблицы `clients`, `client_notices`, `cert_requests.client_id`).
+  Уведомление клиенту в кабинет — `client_notice()`; вызывается из `client_notify()` и при назначении даты выдачи.
 - `admin/` — админ-панель, меню в `admin/_layout.php`, стили `admin/assets/admin.css`.
   Журналы: `works.php` (заявки), `samples.php` (направления), `protocols.php` (протоколы),
   `eo.php` (Единое окно), `control.php` (сводка и аналитика), `journal-import.php` (перенос из Google Таблицы / .xlsx).
