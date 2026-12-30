@@ -24,6 +24,10 @@ if ($isAdmin) {
     $n = (int)q("SELECT COUNT(*) FROM requests WHERE status = 'new'")->fetchColumn();
     if ($n) $inbox[] = ['/admin/requests.php?status=new', $n, 'обращени' . ($n % 10 === 1 && $n % 100 !== 11 ? 'е' : 'я') . ' с сайта', 'перезвонить клиенту'];
 }
+if (is_expert($user)) {
+    $n = (int)q('SELECT COUNT(*) FROM works WHERE stage BETWEEN 1 AND 4 AND eta_date IS NULL')->fetchColumn();
+    if ($n) $inbox[] = ['/admin/works.php?v=noeta', $n, 'заяв' . ($n % 10 === 1 && $n % 100 !== 11 ? 'ка' : ($n % 10 >= 2 && $n % 10 <= 4 && ($n % 100 < 10 || $n % 100 >= 20) ? 'ки' : 'ок')) . ' без срока готовности', 'эксперту: поставить сроки'];
+}
 $h = (int)date('G');
 $hello = $h < 5 ? 'Доброй ночи' : ($h < 12 ? 'Доброе утро' : ($h < 18 ? 'Добрый день' : 'Добрый вечер'));
 $name = trim((string)($user['name'] ?: $user['login']));

@@ -39,7 +39,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             redirect('/admin/users.php');
         }
     } elseif ($action === 'stages' && $id) {
-        $st = array_values(array_intersect(array_map('intval', (array)($_POST['st'] ?? [])), [1, 2, 3, 4, 5, 6, 7]));
+        $st = array_values(array_intersect(array_map('intval', (array)($_POST['st'] ?? [])), [1, 2, 3, 4, 5, 6, 7, 9]));
         q('UPDATE users SET stages = ? WHERE id = ?', [$st ? implode(',', $st) : null, $id]);
         flash('Этапы сохранены');
         redirect('/admin/users.php');
@@ -54,7 +54,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 
 $users = q('SELECT id, login, name, role, stages, created_at FROM users ORDER BY id')->fetchAll();
-$stageNames = [1 => 'Регистрация', 2 => 'Направление и образцы', 3 => 'Испытания', 4 => 'Протокол', 5 => 'Сертификат', 6 => 'Печать'];   // 7 «Выдача» — только администратор
+$stageNames = [1 => 'Регистрация', 2 => 'Направление и образцы', 3 => 'Испытания', 4 => 'Протокол', 5 => 'Сертификат', 6 => 'Печать', 9 => 'Эксперт: ставит сроки'];   // 7 «Выдача» — только администратор
 admin_header('Пользователи', 'users', $user);
 ?>
 <div class="ph"><div><h1>Пользователи</h1><div class="sub">Администраторы видят всю админ-панель. Сотрудники — только свой кабинет: ход работ, журнал образцов и уведомления.</div></div></div>
@@ -62,8 +62,8 @@ admin_header('Пользователи', 'users', $user);
 
 <div class="card pad" style="margin-bottom:22px">
   <h3 style="margin:0 0 4px">Кто какие этапы ведёт</h3>
-  <div class="sub" style="color:var(--muted);font-size:14px;margin-bottom:14px">Когда заявка переходит на этап, уведомление приходит тем, у кого он отмечен. Сотрудник может нажимать кнопки только на своих этапах. Если этап не отмечен никому, уведомление получат администраторы. Выдачу сертификата клиенту делает только администратор.</div>
-  <div class="tbl"><table class="stg"><thead><tr><th>Сотрудник</th><?php foreach ($stageNames as $n => $l): ?><th><?= $n ?>. <?= e($l) ?></th><?php endforeach; ?><th></th></tr></thead><tbody>
+  <div class="sub" style="color:var(--muted);font-size:14px;margin-bottom:14px">Когда заявка переходит на этап, уведомление приходит тем, у кого он отмечен. Сотрудник может нажимать кнопки только на своих этапах. Если этап не отмечен никому, уведомление получат администраторы. Выдачу сертификата клиенту делает только администратор. «Эксперт» ставит в карточке заявки срок продукции по направлениям и примерную дату готовности.</div>
+  <div class="tbl"><table class="stg"><thead><tr><th>Сотрудник</th><?php foreach ($stageNames as $n => $l): ?><th><?= $n === 9 ? e($l) : $n . ". " . e($l) ?></th><?php endforeach; ?><th></th></tr></thead><tbody>
   <?php foreach ($users as $u): $mine = array_map('intval', explode(',', (string)$u['stages'])); ?>
     <tr><td><b><?= e($u['name'] ?: $u['login']) ?></b></td>
     <?php foreach ($stageNames as $n => $l): ?><td><input type="checkbox" form="st<?= (int)$u['id'] ?>" name="st[]" value="<?= $n ?>" <?= in_array($n, $mine, true) ? 'checked' : '' ?> style="width:18px;height:18px;accent-color:var(--orange)"></td><?php endforeach; ?>

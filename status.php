@@ -69,7 +69,8 @@ site_header(['title' => 'Статус заявки', 'description' => 'Узна�
         <div class="trk-head">
           <div><small>Заявка</small><b><?= $w && $w['app_no'] ? '№ ' . e($w['app_no']) . ($w['app_date'] ? ' от ' . e(date('d.m.Y', strtotime($w['app_date']))) : '') : 'с сайта № ' . (int)($c['id'] ?? 0) ?></b></div>
           <div><small>Заявитель</small><b><?= e($company ?: '—') ?></b></div>
-          <?php if ($w && $w['due_date'] && !$done): ?><div><small>Ориентировочный срок</small><b><?= e(date('d.m.Y', strtotime($w['due_date']))) ?></b></div><?php endif; ?>
+          <?php if ($w && !$done && (int)$w['stage'] >= 5 && !empty($w['issue_plan'])): ?><div><small>Сертификат можно забрать</small><b><?= e(date('d.m.Y', strtotime($w['issue_plan']))) ?></b></div>
+          <?php elseif ($w && !$done && ($w['eta_date'] ?? null ?: $w['due_date'])): ?><div><small>Будет готово примерно</small><b><?= e(date('d.m.Y', strtotime($w['eta_date'] ?: $w['due_date']))) ?></b></div><?php endif; ?>
         </div>
         <?php if ($product): ?><p class="trk-prod"><?= e(mb_strimwidth((string)$product, 0, 220, '…')) ?></p><?php endif; ?>
         <div class="trk-bar" role="progressbar" aria-valuemin="0" aria-valuemax="<?= count($steps) - 1 ?>" aria-valuenow="<?= $cur ?>"><i style="width:<?= round($cur * 100 / (count($steps) - 1)) ?>%"></i></div>

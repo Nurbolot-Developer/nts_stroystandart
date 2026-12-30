@@ -748,6 +748,34 @@ body.login{background:radial-gradient(1200px 600px at 20% 0%,#FFE6D2 0%,transpar
 .themesw button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 @media (max-width:800px){.themesw{display:none}}
 
+/* ---------- Сроки эксперта (карточка заявки) ---------- */
+.etabox{display:grid;gap:12px}
+.etabox h3{margin:0}.etabox h3 .mut{font-weight:500;font-size:14px}
+.eta-dirs{display:grid;gap:6px}
+.eta-dirs > b{font-size:13px;color:var(--muted);font-weight:600}
+.eta-dirs label{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--fill2);border-radius:10px;padding:8px 10px}
+.eta-dirs label span{display:flex;flex-direction:column;font:600 14px var(--f);min-width:0}
+.eta-dirs label small{font-weight:400;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eta-dirs input{width:auto;font:15px var(--f);padding:7px 10px;border:0;border-radius:9px;background:#fff;color:var(--ink)}
+
+/* ---------- Сертификаты: общий список, данные заявки, дата выдачи ---------- */
+.cf-all{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:12px 16px;border-radius:14px;background:#fff;text-decoration:none;font-weight:600;color:var(--ios-blue);box-shadow:var(--sh);border:2px solid transparent}
+.cf-all.on{border-color:var(--ios-blue)}
+.cf-all em{margin-left:auto;font-style:normal;font:700 20px var(--fd)}
+.cf-data{margin-top:6px;font-size:13px}
+.cf-data summary{cursor:pointer;color:var(--ios-blue);font-weight:600;list-style:none;display:inline-block}
+.cf-data summary::-webkit-details-marker{display:none}
+.cf-data summary::before{content:"▸ ";}
+.cf-data[open] summary::before{content:"▾ ";}
+.cf-data[open]{min-width:380px}
+.cf-data dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;margin:8px 0;padding:10px 12px;background:var(--fill2);border-radius:10px;max-width:560px}
+.cf-data dt{color:var(--muted)}
+.cf-data dd{margin:0;overflow-wrap:anywhere;font-weight:500}
+.journal .cf-data small,.cf-data small{display:inline}
+.cf-pr small{display:block;color:var(--muted);font-size:12px}
+.cf-plan{margin:0}
+.cf-plan input{font:14px var(--f);padding:7px 10px;border:0;border-radius:9px;background:var(--fill);color:var(--ink);width:auto}
+
 /* ручные поправки тёмной темы (сюда — то, что скрипт не угадает) */
 html.dark .chain .ch a.on{background:#3A3A3C;color:#fff}
 html.dark .themesw button.on{background:#636366;color:#fff}
@@ -853,4 +881,6 @@ html.dark img{opacity:.92}
 :where(html.dark) .cv{background:#1C1C1E}
 :where(html.dark) .cv-st em{color:#FF707E}
 :where(html.dark) .themesw button.on{background:#1C1C1E}
+:where(html.dark) .eta-dirs input{background:#1C1C1E}
+:where(html.dark) .cf-all{background:#1C1C1E}
 /* ===== конец тёмной темы ===== */

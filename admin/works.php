@@ -109,6 +109,28 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     }
 
+    // эксперт: срок продукции по направлениям и ожидаемая готовность заявки
+    if ($action === 'dates' && $w) {
+        if (!is_expert($user)) { http_response_code(403); exit('Сроки ставит эксперт или администратор.'); }
+        $changes = [];
+        $eta = parse_ru_date((string)($_POST['eta_date'] ?? '')) ?: null;
+        if ($eta !== ($w['eta_date'] ? substr((string)$w['eta_date'], 0, 10) : null)) {
+            q('UPDATE works SET eta_date = ?, eta_by = ?, updated_at = ? WHERE id = ?', [$eta, $eta ? $me : null, now(), $id]);
+            $changes[] = 'Ожидаемая готовность: ' . ($eta ? ru_d($eta) : 'снята');
+        }
+        foreach ((array)($_POST['due'] ?? []) as $sid => $d) {
+            $smp = q('SELECT id, rec_no, due_date FROM samples WHERE id = ? AND work_id = ?', [(int)$sid, $id])->fetch();
+            if (!$smp) continue;
+            $d = parse_ru_date((string)$d) ?: null;
+            if ($d === ($smp['due_date'] ? substr((string)$smp['due_date'], 0, 10) : null)) continue;
+            q('UPDATE samples SET due_date = ? WHERE id = ?', [$d, (int)$smp['id']]);
+            $changes[] = 'Срок продукции по направлению № ' . $smp['rec_no'] . ': ' . ($d ? ru_d($d) : 'снят');
+        }
+        if ($changes) work_log($id, $me, implode("\n", $changes));
+        flash($changes ? 'Сроки сохранены' : 'Сроки не изменились');
+        redirect("$base?id=$id");
+    }
+
     // подписанные оригиналы заявки и договора получены (или отметка снята)
     if ($action === 'orig' && $w) {
         $on = !empty($_POST['on']);
@@ -374,6 +396,18 @@ if (isset($card)) {
     <div class="card pad"><h3 style="margin:0 0 6px">Работа завершена ✓</h3><p class="mut" style="margin:0"><?= $card['source'] === 'import' ? 'Заявка перенесена из старого журнала.' : 'Сертификат выдан' . (!empty($card['issued_date']) ? ' ' . e(ru_d($card['issued_date'])) : '') . '.' ?></p></div>
   <?php endif; ?>
 
+    <?php if (!$isNew && is_expert($user)): ?>
+    <form method="post" class="card pad etabox" autocomplete="off">
+      <?= csrf_field() ?><input type="hidden" name="id" value="<?= $wid ?>"><input type="hidden" name="action" value="dates">
+      <h3>Сроки <span class="mut">· эксперт</span></h3>
+      <div class="fld"><label for="w_eta">Заявка будет готова примерно</label><input type="date" id="w_eta" name="eta_date" value="<?= e(substr((string)($card['eta_date'] ?? ''), 0, 10)) ?>">
+        <div class="hint"><?= !empty($card['eta_by']) ? 'Поставил(а): ' . e($card['eta_by']) . '. ' : '' ?>Клиент увидит эту дату на странице статуса.</div></div>
+      <?php if ($dirs): ?><div class="eta-dirs"><b>Срок продукции по направлениям</b>
+        <?php foreach ($dirs as $d): ?><label><span>№ <?= e($d['rec_no']) ?><small><?= e(mb_strimwidth((string)$d['product'], 0, 40, '…')) ?></small></span><input type="date" name="due[<?= (int)$d['id'] ?>]" value="<?= e(substr((string)$d['due_date'], 0, 10)) ?>"></label><?php endforeach; ?>
+      </div><?php else: ?><p class="mut" style="margin:0;font-size:13px">Срок продукции можно будет поставить, когда выдадут направление.</p><?php endif; ?>
+      <button class="btn pr" type="submit">Сохранить сроки</button>
+    </form>
+    <?php endif; ?>
   <?php if (!$isNew): ?>
     <form method="post" class="card pad origbox <?= !empty($card['orig_at']) ? 'ok' : 'wait' ?>">
       <?= csrf_field() ?><input type="hidden" name="id" value="<?= $wid ?>"><input type="hidden" name="action" value="orig">
@@ -476,6 +510,7 @@ foreach (q("SELECT stage, (CASE WHEN due_date IS NOT NULL AND due_date < ? AND s
 }
 if ($view === 'my') { $ms = $myStages ?: (is_staff($user) ? [0] : [1]); $where[] = 'stage IN (' . implode(',', array_map('intval', $ms)) . ')'; }
 elseif ($view === 'active') $where[] = 'stage < 8';
+elseif ($view === 'noeta') $where[] = 'stage BETWEEN 1 AND 4 AND eta_date IS NULL';
 elseif ($view === 'late') { $where[] = 'due_date IS NOT NULL AND due_date < ? AND stage < 8'; $args[] = $today; }
 elseif (preg_match('/^s(\d)$/', $view, $m)) { $where[] = 'stage = ?'; $args[] = (int)$m[1]; }
 

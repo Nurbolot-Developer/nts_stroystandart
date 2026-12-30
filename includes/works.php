@@ -86,6 +86,13 @@ function user_stages(array $u): array
     return array_values(array_filter(array_map('intval', explode(',', (string)($u['stages'] ?? ''))), fn($s) => isset(WORK_STAGES[$s])));
 }
 
+/** Эксперт ставит сроки (срок продукции по направлениям и ожидаемую готовность заявки). Отметка — «9» в users.stages. */
+const EXPERT_FLAG = 9;
+function is_expert(array $u): bool
+{
+    return !is_staff($u) || in_array(EXPERT_FLAG, array_map('intval', explode(',', (string)($u['stages'] ?? ''))), true);
+}
+
 function can_act(array $u, int $stage): bool
 {
     if ($stage === 7) return !is_staff($u);   // выдаёт сертификат только администратор
@@ -357,7 +364,8 @@ function task_row(array $w, array $u, string $return): string
     if ($w['product']) $meta[] = mb_strimwidth((string)$w['product'], 0, 60, '…');
     $flag = $w['_late'] ? '<span class="td-flag late">просрочено · срок ' . e(ru_d($w['due_date'])) . '</span>'
         : ($w['_soon'] ? '<span class="td-flag soon">срок ' . e(ru_d($w['due_date'])) . '</span>' : '');
-    $wait = $w['_wait'] === 0 ? 'пришло сегодня' : 'ждёт ' . $w['_wait'] . ' дн.';
+    $wait = ($w['_wait'] === 0 ? 'пришло сегодня' : 'ждёт ' . $w['_wait'] . ' дн.')
+        . (!empty($w['issue_plan']) ? ' · выдача ' . ru_d($w['issue_plan']) : (!empty($w['eta_date']) ? ' · готовность ~' . ru_d($w['eta_date']) : ''));
     $card = '/admin/works.php?id=' . (int)$w['id'];
     if ($st === 6 && can_act($u, 6)) {
         $btn = '<form method="post" action="/admin/works.php">' . csrf_field() . '<input type="hidden" name="id" value="' . (int)$w['id'] . '"><input type="hidden" name="action" value="advance"><input type="hidden" name="return" value="' . e($return) . '"><button class="btn pr" type="submit">Распечатан ✓</button></form>';
