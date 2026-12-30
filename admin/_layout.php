@@ -37,10 +37,11 @@ function admin_header(string $title, string $active, array $user): void
         'documents' => ['/admin/content.php?e=documents', 'Документы', '<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5M9 13h8M9 17h6"/>'],
         'settings'  => ['/admin/settings.php', 'Настройки', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'],
         'update'    => ['/admin/update.php', 'Обновление сайта', '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'],
+        'profile'   => ['/admin/profile.php', 'Мой профиль', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="m16 4 1.5 1.5L20 3"/>'],
         'users'     => ['/admin/users.php', 'Пользователи', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'],
     ];
     $staff = is_staff($user);
-    if ($staff) $nav = array_intersect_key($nav, ['today' => 1, 'control' => 1, 'works' => 1, 'samples' => 1, 'protocols' => 1, 'certs' => 1, 'eo' => 1, 'notices' => 1]);
+    if ($staff) $nav = array_intersect_key($nav, ['today' => 1, 'profile' => 1, 'control' => 1, 'works' => 1, 'samples' => 1, 'protocols' => 1, 'certs' => 1, 'eo' => 1, 'notices' => 1]);
     $v = @filemtime(__DIR__ . '/assets/admin.css') ?: 1;
     ?><!DOCTYPE html>
 <html lang="ru">
@@ -76,7 +77,7 @@ function admin_header(string $title, string $active, array $user): void
     <div class="themesw" role="group" aria-label="Тема оформления"><button type="button" value="auto" onclick="ntsTheme('auto')" title="Как в системе: днём светлая, вечером тёмная">Авто</button><button type="button" value="light" onclick="ntsTheme('light')">☀︎</button><button type="button" value="dark" onclick="ntsTheme('dark')">☾</button></div>
     <script>document.querySelectorAll('.themesw button').forEach(function(b){b.classList.toggle('on',b.value===ntsThemeNow())})</script>
     <a href="/" target="_blank" class="site">Открыть сайт ↗</a>
-    <div><b><?= e($user['name'] ?: $user['login']) ?></b><a href="/admin/logout.php">Выйти</a></div>
+    <div><a class="me-pf" href="/admin/profile.php" title="Мой профиль"><b><?= e($user['name'] ?: $user['login']) ?></b><small><?= e($user['position'] ?? '' ?: 'Мой профиль') ?></small></a><a href="/admin/logout.php">Выйти</a></div>
   </div>
 </aside>
 <script>

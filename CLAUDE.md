@@ -18,7 +18,10 @@
 - `includes/schema.php` — таблицы и миграции. `includes/layout.php` — шапка/подвал сайта.
 - `includes/works.php` — этапы работы (8 этапов `WORK_STAGES`), нумерация, уведомления, связи журналов.
 - `includes/samples.php` (направления), `search.php` (умный поиск, цепочка связей), `tracking.php`
-  (ссылка клиента, письма клиенту), `eo.php` (Единое окно), `xlsx.php`, `instruction.php` (тексты инструкции).
+  (ссылка клиента, письма клиенту), `eo.php` (Единое окно), `xlsx.php`, `instruction.php` (тексты инструкции),
+  `staff.php` (сотрудники: отделы, филиалы, регистрация по почте, письма, подписанные ссылки).
+- Вход сотрудников: `admin/register.php` (регистрация → подтверждение почты → администратор открывает доступ в «Пользователях»),
+  `admin/forgot.php` (новый пароль по ссылке), `admin/profile.php` (мой профиль). `users.status`: pending / blocked / пусто = работает.
 - `admin/` — админ-панель, меню в `admin/_layout.php`, стили `admin/assets/admin.css`.
   Журналы: `works.php` (заявки), `samples.php` (направления), `protocols.php` (протоколы),
   `eo.php` (Единое окно), `control.php` (сводка и аналитика), `journal-import.php` (перенос из Google Таблицы / .xlsx).

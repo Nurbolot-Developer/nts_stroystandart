@@ -221,8 +221,8 @@ function current_user(): ?array
     $parts = explode('.', (string)($_COOKIE[AUTH_COOKIE] ?? ''));
     if (count($parts) !== 3 || (int)$parts[1] < time()) return null;
     [$id, $exp, $sig] = $parts;
-    $row = q('SELECT id, login, name, pass_hash, role, stages FROM users WHERE id = ?', [(int)$id])->fetch();
-    if ($row && hash_equals(sign($row['id'] . '|' . $exp . '|' . $row['pass_hash']), $sig)) {
+    $row = q('SELECT id, login, name, pass_hash, role, stages, email, phone, position, dept, branch, status FROM users WHERE id = ?', [(int)$id])->fetch();
+    if ($row && in_array($row['status'] ?? null, [null, '', 'active'], true) && hash_equals(sign($row['id'] . '|' . $exp . '|' . $row['pass_hash']), $sig)) {
         unset($row['pass_hash']);
         $u = $row;
     }

@@ -4,7 +4,7 @@
  */
 declare(strict_types=1);
 
-const SCHEMA_VERSION = 12;
+const SCHEMA_VERSION = 13;
 
 const SETTINGS_DEFAULTS = [
     'phone'          => '+996 556 606 072',
@@ -37,6 +37,7 @@ function table_defs(): array
     return [
         'users' => [
             'id' => 'pk', 'login' => 'str:60', 'name' => 'str:120', 'pass_hash' => 'str:255', 'role' => 'str:10', 'stages' => 'str?:60', 'created_at' => 'dt',
+            'email' => 'str?:160', 'phone' => 'str?:40', 'position' => 'str?:160', 'dept' => 'str?:10', 'branch' => 'str?:120', 'status' => 'str?:10', 'email_ok_at' => 'dt',
         ],
         'settings' => [
             'skey' => 'key:60', 'svalue' => 'text',
@@ -152,7 +153,7 @@ function create_tables(PDO $pdo): void
     }
     $idx = [
         ['requests', 'idx_req_status', 'status'], ['requests', 'idx_req_ip', 'ip, created_at'],
-        ['services', 'idx_srv_slug', 'slug'], ['scope', 'idx_scope_sort', 'sort, id'], ['cert_requests', 'idx_cert_token', 'token'], ['cert_requests', 'idx_cert_status', 'status'], ['scope', 'idx_scope_body', 'body'], ['news', 'idx_news_slug', 'slug'], ['users', 'idx_users_login', 'login'], ['samples', 'idx_samples_year', 'year, rec_date'], ['works', 'idx_works_stage', 'stage'], ['works', 'idx_works_year', 'year, app_date'], ['work_log', 'idx_wlog_work', 'work_id'], ['protocols', 'idx_prot_sample', 'sample_id'], ['protocols', 'idx_prot_work', 'work_id'], ['samples', 'idx_samples_work', 'work_id'], ['notices', 'idx_notices_user', 'user_id, read_at'], ['eo', 'idx_eo_cert', 'cert_key'], ['works', 'idx_works_track', 'track_token'], ['eo', 'idx_eo_year', 'year, eo_date'], ['sample_log', 'idx_slog_sample', 'sample_id'],
+        ['services', 'idx_srv_slug', 'slug'], ['scope', 'idx_scope_sort', 'sort, id'], ['cert_requests', 'idx_cert_token', 'token'], ['cert_requests', 'idx_cert_status', 'status'], ['scope', 'idx_scope_body', 'body'], ['news', 'idx_news_slug', 'slug'], ['users', 'idx_users_login', 'login'], ['users', 'idx_users_email', 'email'], ['samples', 'idx_samples_year', 'year, rec_date'], ['works', 'idx_works_stage', 'stage'], ['works', 'idx_works_year', 'year, app_date'], ['work_log', 'idx_wlog_work', 'work_id'], ['protocols', 'idx_prot_sample', 'sample_id'], ['protocols', 'idx_prot_work', 'work_id'], ['samples', 'idx_samples_work', 'work_id'], ['notices', 'idx_notices_user', 'user_id, read_at'], ['eo', 'idx_eo_cert', 'cert_key'], ['works', 'idx_works_track', 'track_token'], ['eo', 'idx_eo_year', 'year, eo_date'], ['sample_log', 'idx_slog_sample', 'sample_id'],
     ];
     foreach ($idx as [$t, $n, $c]) {
         try {
@@ -182,6 +183,13 @@ function create_tables(PDO $pdo): void
         ['works', 'eta_date', 'DATE NULL', 'TEXT NULL'],
         ['works', 'eta_by', 'VARCHAR(120) NULL', 'TEXT NULL'],
         ['works', 'issue_plan', 'DATE NULL', 'TEXT NULL'],
+        ['users', 'email', 'VARCHAR(160) NULL', 'TEXT NULL'],
+        ['users', 'phone', 'VARCHAR(40) NULL', 'TEXT NULL'],
+        ['users', 'position', 'VARCHAR(160) NULL', 'TEXT NULL'],
+        ['users', 'dept', 'VARCHAR(10) NULL', 'TEXT NULL'],
+        ['users', 'branch', 'VARCHAR(120) NULL', 'TEXT NULL'],
+        ['users', 'status', 'VARCHAR(10) NULL', 'TEXT NULL'],
+        ['users', 'email_ok_at', 'DATETIME NULL', 'TEXT NULL'],
         ['samples', 'due_date', 'DATE NULL', 'TEXT NULL'],
         ['works', 'executor', 'VARCHAR(160) NULL', 'TEXT NULL'],
         ['certificates', 'body', "VARCHAR(4) NOT NULL DEFAULT 'il'", "TEXT NOT NULL DEFAULT 'il'"],

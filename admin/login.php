@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../includes/bootstrap.php';
+require __DIR__ . '/../includes/staff.php';
 header('Cache-Control: no-store, no-cache, must-revalidate');
 
 $next = (string)($_GET['next'] ?? $_POST['next'] ?? '/admin/');
@@ -14,13 +15,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } elseif (!csrf_ok()) {
         $error = 'Страница входа была открыта слишком давно. Введите логин и пароль ещё раз.';
     } else {
-        $u = q('SELECT * FROM users WHERE login = ?', [trim((string)($_POST['login'] ?? ''))])->fetch();
+        $lg = trim((string)($_POST['login'] ?? ''));
+        $u = q('SELECT * FROM users WHERE login = ?', [$lg])->fetch()
+            ?: (str_contains($lg, '@') ? q('SELECT * FROM users WHERE LOWER(email) = ?', [mb_strtolower($lg)])->fetch() : false);
         if ($u && password_verify((string)($_POST['password'] ?? ''), $u['pass_hash'])) {
-            login_user($u);
-            redirect($next);
+            $st = (string)($u['status'] ?? '');
+            if ($st === 'blocked') $error = 'Доступ отключён. Обратитесь к администратору.';
+            elseif ($st === 'pending' && !$u['email_ok_at']) { send_confirm_mail($u); $error = 'Почта ещё не подтверждена. Мы отправили письмо со ссылкой ещё раз на ' . $u['email'] . ' (проверьте «Спам»).'; }
+            elseif ($st === 'pending') $error = 'Регистрация ждёт подтверждения администратора. Как только он откроет доступ, вы сможете войти.';
+            else { login_user($u); redirect($next); }
+        } else {
+            sleep(1); // замедляем подбор пароля
+            $error = 'Неверный логин или пароль.';
         }
-        sleep(1); // замедляем подбор пароля
-        $error = 'Неверный логин или пароль.';
     }
 }
 set_cookie('nts_ck', '1', time() + 86400 * 30); // проверка, что браузер принимает cookie
@@ -41,9 +48,10 @@ set_cookie('nts_ck', '1', time() + 86400 * 30); // проверка, что бр
   <?php if ($error): ?><div class="err" style="margin:0"><?= e($error) ?></div><?php endif; ?>
   <?= csrf_field() ?>
   <input type="hidden" name="next" value="<?= e($next) ?>">
-  <div class="fld"><label for="login">Логин</label><input id="login" name="login" autocomplete="username" required autofocus></div>
+  <div class="fld"><label for="login">Логин или почта</label><input id="login" name="login" autocomplete="username" required autofocus></div>
   <div class="fld"><label for="password">Пароль</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
   <button class="btn pr" type="submit" style="padding:14px">Войти</button>
+  <div class="login-links"><a href="/admin/forgot.php">Забыли пароль?</a><a href="/admin/register.php">Регистрация сотрудника</a></div>
   <a href="/" style="color:var(--muted);font-size:14px;text-align:center">← Вернуться на сайт</a>
 </form>
 </body></html>
